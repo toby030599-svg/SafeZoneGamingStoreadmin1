@@ -39,12 +39,66 @@
       background: var(--card-bg);
       border: 1px solid var(--card-border);
       box-shadow: 0 10px 24px -18px rgba(79, 70, 229, 0.35);
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .app-card:hover {
+      border-color: rgba(129, 140, 248, 0.52);
+      box-shadow: 0 12px 28px -16px rgba(99, 102, 241, 0.45);
+    }
+    .st-pending {
+      border-color: rgba(245, 158, 11, 0.55) !important;
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.11), var(--card-bg) 55%) !important;
+    }
+    .st-approved, .st-completed {
+      border-color: rgba(16, 185, 129, 0.55) !important;
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.12), var(--card-bg) 55%) !important;
+    }
+    .st-rejected, .st-refunded {
+      border-color: rgba(244, 63, 94, 0.72) !important;
+      background: linear-gradient(180deg, rgba(225, 29, 72, 0.24), rgba(127, 29, 29, 0.14) 65%, var(--card-bg)) !important;
     }
     input, select {
       background: var(--input-bg) !important;
       color: var(--text-main) !important;
       border: 1px solid var(--card-border) !important;
       font-size: 12.5px !important;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+    select {
+      appearance: none;
+      -webkit-appearance: none;
+      padding-right: 2rem !important;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23a5b4fc' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+      background-repeat: no-repeat !important;
+      background-position: right 0.6rem center !important;
+      cursor: pointer;
+    }
+    input:hover, select:hover {
+      border-color: rgba(129, 140, 248, 0.6) !important;
+    }
+    input:focus, select:focus {
+      outline: none !important;
+      border-color: #818cf8 !important;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.22) !important;
+    }
+    button {
+      transition: transform 0.14s ease, filter 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
+      cursor: pointer;
+    }
+    button:hover {
+      filter: brightness(1.1);
+    }
+    button:active {
+      transform: scale(0.97);
+    }
+    .hover-pill:hover {
+      border-color: rgba(129, 140, 248, 0.55) !important;
+      background: rgba(99, 102, 241, 0.16) !important;
+    }
+    .subtab-on {
+      background: #4f46e5 !important;
+      color: #ffffff !important;
+      border-color: #6366f1 !important;
     }
     .dock-active {
       background: linear-gradient(135deg, #6366f1, #4f46e5) !important;
@@ -62,15 +116,19 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 data-i18n="hdrTitle" class="truncate text-xs font-black whitespace-nowrap sm:text-sm">SafeZone Admin 1</h1>
-            <span class="shrink-0 rounded-full bg-emerald-500/20 px-1.5 py-0.5 text-[9px] font-bold whitespace-nowrap text-emerald-300">SYNC</span>
+            <span class="shrink-0 rounded-full bg-emerald-500/20 px-1.5 py-0.5 text-[9px] font-bold whitespace-nowrap text-emerald-300">P&amp;L</span>
           </div>
-          <p data-i18n="hdrSub" class="hidden truncate text-[10px] sm:block" style="color: var(--text-sub);">Top-Ups, Orders & Wallet</p>
+          <p data-i18n="hdrSub" class="hidden truncate text-[10px] sm:block" style="color: var(--text-sub);">Top-Ups, Orders, Wallet &amp; Profit</p>
         </div>
       </div>
 
       <div class="flex shrink-0 items-center gap-1.5">
-        <button id="langBtn" type="button" class="app-card rounded-full px-2.5 py-1 text-[10px] font-black whitespace-nowrap">EN</button>
-        <button id="themeBtn" type="button" class="app-card flex h-7 w-7 items-center justify-center rounded-full" aria-label="Theme">
+        <button id="notiBtn" type="button" class="app-card hover-pill relative flex h-7 items-center gap-1 rounded-full px-2.5 text-[10px] font-bold" aria-label="Notifications">
+          <i data-lucide="bell" class="h-3.5 w-3.5"></i>
+          <span id="notiBadge" class="rounded-full bg-rose-600 px-1.5 text-[9px] font-black text-white">0</span>
+        </button>
+        <button id="langBtn" type="button" class="app-card hover-pill rounded-full px-2.5 py-1 text-[10px] font-black whitespace-nowrap">EN</button>
+        <button id="themeBtn" type="button" class="app-card hover-pill flex h-7 w-7 items-center justify-center rounded-full" aria-label="Theme">
           <i id="themeIcon" data-lucide="sun" class="h-3.5 w-3.5"></i>
         </button>
       </div>
@@ -78,43 +136,84 @@
   </header>
 
   <main class="mx-auto w-full max-w-5xl flex-1 space-y-3.5 px-3 pt-3.5">
-    <!-- KPIs -->
-    <section class="grid grid-cols-3 gap-2">
+
+    <!-- Profit / Cost / Orders KPI Strip -->
+    <section class="grid grid-cols-2 gap-2 sm:grid-cols-5">
       <div class="app-card rounded-2xl px-3 py-2">
-        <p data-i18n="kpiTopups" class="text-[10px]" style="color: var(--text-sub);">Pending Top-Ups</p>
-        <p id="kpiTopups" class="mt-0.5 text-base font-black text-amber-400">0</p>
+        <p data-i18n="kpiRevenue" class="text-[10px]" style="color: var(--text-sub);">Revenue</p>
+        <p id="kpiRevenue" class="mt-0.5 text-sm font-black text-indigo-400">0 Ks</p>
       </div>
       <div class="app-card rounded-2xl px-3 py-2">
-        <p data-i18n="kpiOrders" class="text-[10px]" style="color: var(--text-sub);">Pending Orders</p>
-        <p id="kpiOrders" class="mt-0.5 text-base font-black text-indigo-400">0</p>
+        <p data-i18n="kpiCost" class="text-[10px]" style="color: var(--text-sub);">Cost</p>
+        <p id="kpiCost" class="mt-0.5 text-sm font-black text-amber-400">0 Ks</p>
       </div>
       <div class="app-card rounded-2xl px-3 py-2">
-        <p data-i18n="kpiDone" class="text-[10px]" style="color: var(--text-sub);">Completed</p>
-        <p id="kpiDone" class="mt-0.5 text-base font-black text-emerald-400">0</p>
+        <p data-i18n="kpiProfit" class="text-[10px]" style="color: var(--text-sub);">Profit / Loss</p>
+        <p id="kpiProfit" class="mt-0.5 text-sm font-black text-emerald-400">0 Ks</p>
+      </div>
+      <div class="app-card rounded-2xl px-3 py-2">
+        <p data-i18n="kpiPendingOrd" class="text-[10px]" style="color: var(--text-sub);">Pending Orders</p>
+        <p id="kpiPendingOrd" class="mt-0.5 text-sm font-black text-amber-300">0</p>
+      </div>
+      <div class="app-card col-span-2 rounded-2xl px-3 py-2 sm:col-span-1">
+        <p data-i18n="kpiPendingTu" class="text-[10px]" style="color: var(--text-sub);">Pending Top-Ups</p>
+        <p id="kpiPendingTu" class="mt-0.5 text-sm font-black text-cyan-400">0</p>
       </div>
     </section>
 
-    <!-- 1. TOP-UPS -->
-    <section id="view-topups" class="space-y-2.5">
-      <div class="flex gap-2">
-        <input id="tuSearch" data-i18n-ph="searchPh" type="text" class="flex-1 rounded-xl px-3 py-2" />
-        <select id="tuFilter" class="rounded-xl px-3 py-2">
-          <option value="all">All</option>
-          <option value="pending">Pending</option>
-          <option value="approved">Approved</option>
-          <option value="rejected">Rejected</option>
-        </select>
+    <!-- 1. ORDERS (Pending / Approved / Rejected) -->
+    <section id="view-orders" class="space-y-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" data-ostab="pending" class="ostab subtab-on rounded-full border border-indigo-400/25 px-3 py-1 text-[11px] font-bold">
+            <span data-i18n="tabPending">Pending</span> (<span id="cntOrdPending">0</span>)
+          </button>
+          <button type="button" data-ostab="approved" class="ostab hover-pill rounded-full border border-indigo-400/25 px-3 py-1 text-[11px] font-bold">
+            <span data-i18n="tabApproved">Approved</span> (<span id="cntOrdApproved">0</span>)
+          </button>
+          <button type="button" data-ostab="rejected" class="ostab hover-pill rounded-full border border-indigo-400/25 px-3 py-1 text-[11px] font-bold">
+            <span data-i18n="tabRejected">Rejected</span> (<span id="cntOrdRejected">0</span>)
+          </button>
+        </div>
+        <div class="flex w-full gap-2 sm:w-auto">
+          <input id="ordSearch" data-i18n-ph="searchOrd" type="text" class="flex-1 rounded-xl px-3 py-1.5 sm:w-48" />
+          <select id="ordGameFilter" class="rounded-xl px-3 py-1.5">
+            <option value="all">All Games</option>
+            <option value="MLBB">MLBB</option>
+            <option value="PUBG">PUBG</option>
+            <option value="FF">Free Fire</option>
+          </select>
+        </div>
+      </div>
+      <div id="orderList" class="grid grid-cols-1 gap-2.5 sm:grid-cols-2"></div>
+    </section>
+
+    <!-- 2. TOP-UPS (Pending / Approved / Rejected) -->
+    <section id="view-topups" class="hidden space-y-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" data-tstab="pending" class="tstab subtab-on rounded-full border border-indigo-400/25 px-3 py-1 text-[11px] font-bold">
+            <span data-i18n="tabPending">Pending</span> (<span id="cntTuPending">0</span>)
+          </button>
+          <button type="button" data-tstab="approved" class="tstab hover-pill rounded-full border border-indigo-400/25 px-3 py-1 text-[11px] font-bold">
+            <span data-i18n="tabApproved">Approved</span> (<span id="cntTuApproved">0</span>)
+          </button>
+          <button type="button" data-tstab="rejected" class="tstab hover-pill rounded-full border border-indigo-400/25 px-3 py-1 text-[11px] font-bold">
+            <span data-i18n="tabRejected">Rejected</span> (<span id="cntTuRejected">0</span>)
+          </button>
+        </div>
+        <input id="tuSearch" data-i18n-ph="searchTu" type="text" class="w-full rounded-xl px-3 py-1.5 sm:w-56" />
       </div>
       <div id="topupList" class="grid grid-cols-1 gap-2.5 sm:grid-cols-2"></div>
     </section>
 
-    <!-- 2. ORDERS -->
-    <section id="view-orders" class="hidden space-y-2.5">
-      <div id="orderList" class="space-y-2"></div>
-    </section>
-
-    <!-- 3. WALLET -->
+    <!-- 3. WALLET & PROFIT REPORT -->
     <section id="view-wallet" class="hidden space-y-3">
+      <div class="app-card space-y-2.5 rounded-2xl p-3.5">
+        <h2 data-i18n="pnlHdr" class="text-xs font-black sm:text-sm">Profit &amp; Loss Breakdown</h2>
+        <div id="pnlRows" class="space-y-2 text-xs"></div>
+      </div>
+
       <div class="app-card space-y-2.5 rounded-2xl p-3.5">
         <h2 data-i18n="walletHdr" class="text-xs font-black sm:text-sm">Manual Wallet Adjust</h2>
         <div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
@@ -124,10 +223,15 @@
         </div>
         <button id="wApplyBtn" data-i18n="applyBtn" type="button" class="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white">Apply Wallet</button>
       </div>
-      <div class="app-card space-y-1.5 rounded-2xl p-3.5">
-        <h3 data-i18n="logHdr" class="text-xs font-black">Recent Activity</h3>
-        <div id="logList" class="space-y-1.5 text-xs"></div>
+    </section>
+
+    <!-- 4. NOTIFICATIONS CENTER -->
+    <section id="view-noti" class="hidden space-y-2.5">
+      <div class="flex items-center justify-between">
+        <h2 data-i18n="notiHdr" class="text-xs font-black sm:text-sm">Notifications</h2>
+        <button id="clearNotiBtn" type="button" class="app-card hover-pill rounded-full px-3 py-1 text-[10px] font-bold" data-i18n="markRead">Mark All Read</button>
       </div>
+      <div id="notiList" class="space-y-2"></div>
     </section>
   </main>
 
@@ -144,14 +248,15 @@
 
   <!-- Compact Bottom Dock -->
   <nav class="fixed inset-x-0 bottom-2.5 z-30 px-3">
-    <div class="app-card mx-auto grid max-w-md grid-cols-3 gap-1 rounded-full p-1 backdrop-blur-md">
-      <button type="button" data-nav="topups" class="dock-btn dock-active rounded-full py-1.5 text-xs font-bold" data-i18n="navTopups">Top-Ups</button>
-      <button type="button" data-nav="orders" class="dock-btn rounded-full py-1.5 text-xs font-semibold" data-i18n="navOrders">Orders</button>
-      <button type="button" data-nav="wallet" class="dock-btn rounded-full py-1.5 text-xs font-semibold" data-i18n="navWallet">Wallet</button>
+    <div class="app-card mx-auto grid max-w-xl grid-cols-4 gap-1 rounded-full p-1 backdrop-blur-md">
+      <button type="button" data-nav="orders" class="dock-btn dock-active rounded-full py-1.5 text-xs font-bold" data-i18n="navOrders">Orders</button>
+      <button type="button" data-nav="topups" class="dock-btn rounded-full py-1.5 text-xs font-semibold" data-i18n="navTopups">Top-Ups</button>
+      <button type="button" data-nav="wallet" class="dock-btn rounded-full py-1.5 text-xs font-semibold" data-i18n="navWallet">Profit &amp; Wallet</button>
+      <button type="button" data-nav="noti" class="dock-btn rounded-full py-1.5 text-xs font-semibold" data-i18n="navNoti">Alerts</button>
     </div>
   </nav>
 
-  <div id="toast" class="fixed right-3 top-14 z-50 hidden rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-bold text-white"></div>
+  <div id="toast" class="fixed right-3 top-14 z-50 hidden rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-bold text-white shadow-lg"></div>
 
   <script>
     const SYNC_KEY = "sz_shared_v1";
@@ -160,22 +265,32 @@
 
     const I18N = {
       my: {
-        langBtn: "EN", hdrTitle: "SafeZone Admin 1", hdrSub: "ငွေဖြည့်၊ Order & Wallet",
-        kpiTopups: "စောင့်ဆိုင်း ငွေဖြည့်", kpiOrders: "စောင့်ဆိုင်း Order", kpiDone: "ပြီးစီး",
-        searchPh: "UID / နာမည် ရှာရန်...", walletHdr: "Wallet ချိန်ညှိရန်", uidPh: "User UID",
-        deltaPh: "ပမာဏ (+ / -)", notePh: "အကြောင်းရင်း", applyBtn: "အတည်ပြုမည်", logHdr: "မှတ်တမ်း",
-        navTopups: "Top-Ups", navOrders: "Orders", navWallet: "Wallet",
-        slipBtn: "Slip ကြည့်မည်", approve: "Approve", reject: "Reject", complete: "Complete", refund: "Refund",
-        reasonPh: "Note / အကြောင်းရင်း...", toast: "Sync ပြီးပါပြီ"
+        langBtn: "EN", hdrTitle: "SafeZone Admin 1", hdrSub: "Order, ငွေဖြည့်, Wallet & အရှုံးအမြတ်",
+        kpiRevenue: "ရောင်းရငွေ", kpiCost: "ကုန်ကျစရိတ်", kpiProfit: "အရှုံး / အမြတ်",
+        kpiPendingOrd: "စောင့်ဆိုင်း Order", kpiPendingTu: "စောင့်ဆိုင်း ငွေဖြည့်",
+        tabPending: "Pending", tabApproved: "Approved", tabRejected: "Rejected",
+        searchOrd: "Game / UID ရှာရန်...", searchTu: "UID / နာမည် ရှာရန်...",
+        pnlHdr: "Game အလိုက် အရှုံးအမြတ် စာရင်း", walletHdr: "Wallet ချိန်ညှိရန်",
+        uidPh: "User UID", deltaPh: "ပမာဏ (+ / -)", notePh: "အကြောင်းရင်း", applyBtn: "အတည်ပြုမည်",
+        notiHdr: "အသိပေးချက်များ (Notifications)", markRead: "ဖတ်ပြီးအဖြစ်မှတ်မည်",
+        navOrders: "Orders", navTopups: "Top-Ups", navWallet: "Profit & Wallet", navNoti: "Alerts",
+        slipBtn: "Slip ကြည့်မည်", approve: "Approve", reject: "Reject",
+        reasonPh: "Note / Reject အကြောင်းရင်း...", toast: "Sync ပြီးပါပြီ",
+        profitLbl: "မြတ်", lossLbl: "ရှုံး", costLbl: "Cost", sellLbl: "Sell"
       },
       en: {
-        langBtn: "MY", hdrTitle: "SafeZone Admin 1", hdrSub: "Top-Ups, Orders & Wallet",
-        kpiTopups: "Pending Top-Ups", kpiOrders: "Pending Orders", kpiDone: "Completed",
-        searchPh: "Search UID / name...", walletHdr: "Manual Wallet Adjust", uidPh: "User UID",
-        deltaPh: "Amount (+ / -)", notePh: "Reason", applyBtn: "Apply Wallet", logHdr: "Activity Log",
-        navTopups: "Top-Ups", navOrders: "Orders", navWallet: "Wallet",
-        slipBtn: "View Slip", approve: "Approve", reject: "Reject", complete: "Complete", refund: "Refund",
-        reasonPh: "Note / reason...", toast: "Synced"
+        langBtn: "MY", hdrTitle: "SafeZone Admin 1", hdrSub: "Orders, Top-Ups, Wallet & P&L",
+        kpiRevenue: "Revenue", kpiCost: "Cost", kpiProfit: "Profit / Loss",
+        kpiPendingOrd: "Pending Orders", kpiPendingTu: "Pending Top-Ups",
+        tabPending: "Pending", tabApproved: "Approved", tabRejected: "Rejected",
+        searchOrd: "Search game / UID...", searchTu: "Search UID / name...",
+        pnlHdr: "Profit & Loss by Game", walletHdr: "Manual Wallet Adjust",
+        uidPh: "User UID", deltaPh: "Amount (+ / -)", notePh: "Reason", applyBtn: "Apply Wallet",
+        notiHdr: "Notifications", markRead: "Mark All Read",
+        navOrders: "Orders", navTopups: "Top-Ups", navWallet: "Profit & Wallet", navNoti: "Alerts",
+        slipBtn: "View Slip", approve: "Approve", reject: "Reject",
+        reasonPh: "Note / reject reason...", toast: "Synced",
+        profitLbl: "Profit", lossLbl: "Loss", costLbl: "Cost", sellLbl: "Sell"
       }
     };
 
@@ -190,16 +305,27 @@
         { id: "t2", uid: "uid-002", name: "AyeChan", method: "WavePay", amount: 5000, status: "pending", note: "", slip: "https://placehold.co/600x800/312e81/ffffff?text=WavePay+Slip" }
       ],
       orders: [
-        { id: "o1", uid: "uid-001", game: "MLBB", pkg: "257 Diamonds", price: 12000, status: "pending" },
-        { id: "o2", uid: "uid-003", game: "PUBG", pkg: "60 UC", price: 3500, status: "pending" }
+        { id: "o1", uid: "uid-001", game: "MLBB", pkg: "257 Diamonds", price: 12000, cost: 9800, status: "pending", note: "" },
+        { id: "o2", uid: "uid-003", game: "PUBG", pkg: "60 UC", price: 3500, cost: 3900, status: "pending", note: "" },
+        { id: "o3", uid: "uid-002", game: "FF", pkg: "100 Diamonds", price: 5000, cost: 4100, status: "approved", note: "Delivered" }
       ],
-      logs: ["Admin 1 ready"]
+      notifications: [
+        { id: "n1", text: "Order o1 (MLBB) စောင့်ဆိုင်းနေပါသည်", unread: true, kind: "pending" }
+      ]
     };
 
     function loadShared() {
       try {
         const raw = localStorage.getItem(SYNC_KEY);
-        if (raw) return { ...DEFAULT_DATA, ...JSON.parse(raw) };
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            users: parsed.users || structuredClone(DEFAULT_DATA.users),
+            topups: Array.isArray(parsed.topups) ? parsed.topups : structuredClone(DEFAULT_DATA.topups),
+            orders: Array.isArray(parsed.orders) ? parsed.orders : structuredClone(DEFAULT_DATA.orders),
+            notifications: Array.isArray(parsed.notifications) ? parsed.notifications : structuredClone(DEFAULT_DATA.notifications)
+          };
+        }
       } catch (_) {}
       const copy = structuredClone(DEFAULT_DATA);
       localStorage.setItem(SYNC_KEY, JSON.stringify(copy));
@@ -208,7 +334,14 @@
 
     let shared = loadShared();
     let lang = localStorage.getItem("sz_a1_lang") === "en" ? "en" : "my";
+    let ordTab = "pending";
+    let tuTab = "pending";
     const t = (k) => I18N[lang][k] ?? k;
+
+    function pushNoti(text, kind = "info") {
+      shared.notifications.unshift({ id: String(Date.now() + Math.random()), text, unread: true, kind });
+      shared.notifications = shared.notifications.slice(0, 40);
+    }
 
     function saveAndSync(msg) {
       localStorage.setItem(SYNC_KEY, JSON.stringify(shared));
@@ -219,7 +352,7 @@
 
     function toast(msg) {
       const el = $("toast"); el.textContent = msg; el.classList.remove("hidden");
-      clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.add("hidden"), 1600);
+      clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.add("hidden"), 1800);
     }
 
     function applyLang() {
@@ -230,32 +363,129 @@
       renderAll();
     }
 
+    function statusClass(st) {
+      if (st === "approved" || st === "completed") return "st-approved";
+      if (st === "rejected" || st === "refunded") return "st-rejected";
+      return "st-pending";
+    }
+
+    function badgeClass(st) {
+      if (st === "approved" || st === "completed") return "bg-emerald-500/20 text-emerald-300";
+      if (st === "rejected" || st === "refunded") return "bg-rose-600/30 text-rose-200";
+      return "bg-amber-500/20 text-amber-300";
+    }
+
     function renderAll() {
-      $("kpiTopups").textContent = String(shared.topups.filter((x) => x.status === "pending").length);
-      $("kpiOrders").textContent = String(shared.orders.filter((x) => x.status === "pending").length);
-      $("kpiDone").textContent = String(shared.orders.filter((x) => x.status === "completed").length);
+      const approvedOrders = shared.orders.filter((o) => o.status === "approved" || o.status === "completed");
+      const revenue = approvedOrders.reduce((s, o) => s + Number(o.price || 0), 0);
+      const cost = approvedOrders.reduce((s, o) => s + Number(o.cost || 0), 0);
+      const profit = revenue - cost;
 
-      const q = ($("tuSearch").value || "").trim().toLowerCase();
-      const f = $("tuFilter").value;
-      const tuList = shared.topups.filter((x) => (f === "all" || x.status === f) && (!q || x.uid.toLowerCase().includes(q) || x.name.toLowerCase().includes(q)));
+      $("kpiRevenue").textContent = `${revenue.toLocaleString()} Ks`;
+      $("kpiCost").textContent = `${cost.toLocaleString()} Ks`;
+      $("kpiProfit").textContent = `${profit >= 0 ? "+" : ""}${profit.toLocaleString()} Ks`;
+      $("kpiProfit").className = `mt-0.5 text-sm font-black ${profit >= 0 ? "text-emerald-400" : "text-rose-400"}`;
+      $("kpiPendingOrd").textContent = String(shared.orders.filter((o) => o.status === "pending").length);
+      $("kpiPendingTu").textContent = String(shared.topups.filter((x) => x.status === "pending").length);
 
-      $("topupList").innerHTML = tuList.map((x) => `
-        <div class="app-card space-y-2 rounded-2xl p-3">
+      const unreadCount = shared.notifications.filter((n) => n.unread).length;
+      $("notiBadge").textContent = String(unreadCount);
+      $("notiBadge").classList.toggle("hidden", unreadCount === 0);
+
+      // Order subtab counts
+      const oPend = shared.orders.filter((o) => o.status === "pending").length;
+      const oApp = shared.orders.filter((o) => o.status === "approved" || o.status === "completed").length;
+      const oRej = shared.orders.filter((o) => o.status === "rejected" || o.status === "refunded").length;
+      $("cntOrdPending").textContent = String(oPend);
+      $("cntOrdApproved").textContent = String(oApp);
+      $("cntOrdRejected").textContent = String(oRej);
+
+      // Topup subtab counts
+      const tPend = shared.topups.filter((x) => x.status === "pending").length;
+      const tApp = shared.topups.filter((x) => x.status === "approved").length;
+      const tRej = shared.topups.filter((x) => x.status === "rejected").length;
+      $("cntTuPending").textContent = String(tPend);
+      $("cntTuApproved").textContent = String(tApp);
+      $("cntTuRejected").textContent = String(tRej);
+
+      // Orders list
+      const oq = ($("ordSearch").value || "").trim().toLowerCase();
+      const og = $("ordGameFilter").value;
+      const ordFiltered = shared.orders.filter((o) => {
+        const matchTab =
+          ordTab === "pending" ? o.status === "pending" :
+          ordTab === "approved" ? (o.status === "approved" || o.status === "completed") :
+          (o.status === "rejected" || o.status === "refunded");
+        const matchGame = og === "all" || o.game === og;
+        const matchQ = !oq || o.game.toLowerCase().includes(oq) || o.pkg.toLowerCase().includes(oq) || o.uid.toLowerCase().includes(oq);
+        return matchTab && matchGame && matchQ;
+      });
+
+      $("orderList").innerHTML = ordFiltered.length ? ordFiltered.map((o) => {
+        const diff = Number(o.price || 0) - Number(o.cost || 0);
+        return `
+          <div class="app-card ${statusClass(o.status)} space-y-2 rounded-2xl p-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <p class="text-xs font-black">${o.game} — ${o.pkg}</p>
+                <p class="text-[10px]" style="color: var(--text-sub);">UID: ${o.uid}</p>
+              </div>
+              <span class="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${badgeClass(o.status)}">${o.status}</span>
+            </div>
+            <div class="flex flex-wrap gap-2 text-[11px]">
+              <span class="text-indigo-300">${t("sellLbl")}: ${Number(o.price || 0).toLocaleString()}</span>
+              <span class="text-amber-300">${t("costLbl")}: ${Number(o.cost || 0).toLocaleString()}</span>
+              <span class="${diff >= 0 ? "text-emerald-400" : "text-rose-400"} font-bold">${diff >= 0 ? t("profitLbl") : t("lossLbl")}: ${diff >= 0 ? "+" : ""}${diff.toLocaleString()}</span>
+            </div>
+            ${o.status === "pending" ? `
+              <input data-o-note="${o.id}" type="text" value="${o.note || ""}" placeholder="${t("reasonPh")}" class="w-full rounded-lg px-2.5 py-1.5 text-xs" />
+              <div class="flex gap-1.5">
+                <button type="button" data-o="${o.id}" data-st="approved" class="flex-1 rounded-lg bg-emerald-600 py-1.5 text-[11px] font-bold text-white">${t("approve")}</button>
+                <button type="button" data-o="${o.id}" data-st="rejected" class="flex-1 rounded-lg bg-rose-600 py-1.5 text-[11px] font-bold text-white">${t("reject")}</button>
+              </div>
+            ` : (o.note ? `<p class="text-[11px] ${o.status === "rejected" || o.status === "refunded" ? "text-rose-200" : "text-emerald-300"}">Note: ${o.note}</p>` : "")}
+          </div>
+        `;
+      }).join("") : `<div class="app-card rounded-2xl p-4 text-center text-xs" style="color: var(--text-sub);">No orders in ${ordTab}</div>`;
+
+      $("orderList").querySelectorAll("[data-o]").forEach((btn) => btn.addEventListener("click", () => {
+        const ord = shared.orders.find((y) => y.id === btn.dataset.o);
+        if (!ord || ord.status !== "pending") return;
+        const note = (document.querySelector(`[data-o-note="${ord.id}"]`)?.value || "").trim();
+        const next = btn.dataset.st;
+        ord.status = next;
+        ord.note = note;
+        if (next === "rejected") {
+          shared.users[ord.uid] = shared.users[ord.uid] || { name: ord.uid, wallet: 0 };
+          shared.users[ord.uid].wallet = Number(shared.users[ord.uid].wallet || 0) + Number(ord.price || 0);
+          pushNoti(`Order ${ord.id} (${ord.game}) REJECTED & refunded ${Number(ord.price).toLocaleString()} Ks`, "rejected");
+        } else {
+          pushNoti(`Order ${ord.id} (${ord.game}) APPROVED`, "approved");
+        }
+        saveAndSync(t("toast"));
+      }));
+
+      // Top-ups list
+      const tq = ($("tuSearch").value || "").trim().toLowerCase();
+      const tuFiltered = shared.topups.filter((x) => x.status === tuTab && (!tq || x.uid.toLowerCase().includes(tq) || x.name.toLowerCase().includes(tq)));
+
+      $("topupList").innerHTML = tuFiltered.length ? tuFiltered.map((x) => `
+        <div class="app-card ${statusClass(x.status)} space-y-2 rounded-2xl p-3">
           <div class="flex items-center justify-between">
-            <p class="text-xs font-bold">${x.name} • <span class="text-emerald-400">${Number(x.amount).toLocaleString()} Ks</span></p>
-            <span class="rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] font-bold uppercase text-amber-300">${x.status}</span>
+            <p class="text-xs font-black">${x.name} • <span class="text-emerald-400">${Number(x.amount).toLocaleString()} Ks</span></p>
+            <span class="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${badgeClass(x.status)}">${x.status}</span>
           </div>
           <p class="text-[11px]" style="color: var(--text-sub);">${x.method} • ${x.uid} • Wallet: ${(shared.users[x.uid]?.wallet ?? 0).toLocaleString()} Ks</p>
-          <button type="button" data-slip="${x.id}" class="rounded-lg bg-indigo-500/20 px-2.5 py-1 text-[10px] font-bold text-indigo-300">${t("slipBtn")}</button>
+          <button type="button" data-slip="${x.id}" class="rounded-lg bg-indigo-500/25 px-2.5 py-1 text-[10px] font-bold text-indigo-200">${t("slipBtn")}</button>
           ${x.status === "pending" ? `
             <input data-tu-note="${x.id}" type="text" value="${x.note || ""}" placeholder="${t("reasonPh")}" class="w-full rounded-lg px-2.5 py-1.5 text-xs" />
             <div class="flex gap-1.5">
-              <button type="button" data-tu="${x.id}" data-st="approved" class="rounded-lg bg-emerald-600 px-3 py-1 text-[10px] font-bold text-white">${t("approve")}</button>
-              <button type="button" data-tu="${x.id}" data-st="rejected" class="rounded-lg bg-rose-600 px-3 py-1 text-[10px] font-bold text-white">${t("reject")}</button>
+              <button type="button" data-tu="${x.id}" data-st="approved" class="flex-1 rounded-lg bg-emerald-600 py-1.5 text-[11px] font-bold text-white">${t("approve")}</button>
+              <button type="button" data-tu="${x.id}" data-st="rejected" class="flex-1 rounded-lg bg-rose-600 py-1.5 text-[11px] font-bold text-white">${t("reject")}</button>
             </div>
-          ` : (x.note ? `<p class="text-[11px] text-rose-300">Note: ${x.note}</p>` : "")}
+          ` : (x.note ? `<p class="text-[11px] ${x.status === "rejected" ? "text-rose-200" : "text-emerald-300"}">Note: ${x.note}</p>` : "")}
         </div>
-      `).join("");
+      `).join("") : `<div class="app-card rounded-2xl p-4 text-center text-xs" style="color: var(--text-sub);">No top-ups in ${tuTab}</div>`;
 
       $("topupList").querySelectorAll("[data-slip]").forEach((b) => b.addEventListener("click", () => {
         const item = shared.topups.find((y) => y.id === b.dataset.slip);
@@ -275,46 +505,63 @@
         if (next === "approved") {
           shared.users[item.uid] = shared.users[item.uid] || { name: item.name, wallet: 0 };
           shared.users[item.uid].wallet = Number(shared.users[item.uid].wallet || 0) + Number(item.amount || 0);
+          pushNoti(`Top-up ${item.id} (${item.name}) APPROVED +${Number(item.amount).toLocaleString()} Ks`, "approved");
+        } else {
+          pushNoti(`Top-up ${item.id} (${item.name}) REJECTED`, "rejected");
         }
-        shared.logs.unshift(`Top-up ${item.id} (${item.uid}) -> ${next}${note ? ` (${note})` : ""}`);
         saveAndSync(t("toast"));
       }));
 
-      $("orderList").innerHTML = shared.orders.map((o) => `
-        <div class="app-card flex flex-wrap items-center justify-between gap-2 rounded-2xl p-3">
-          <div>
-            <p class="text-xs font-bold">${o.game} — ${o.pkg} <span class="text-indigo-400">(${Number(o.price).toLocaleString()} Ks)</span></p>
-            <p class="text-[10px]" style="color: var(--text-sub);">${o.uid} • ${o.status}</p>
+      // P&L by game
+      const games = ["MLBB", "PUBG", "FF"];
+      $("pnlRows").innerHTML = games.map((g) => {
+        const list = approvedOrders.filter((o) => o.game === g);
+        const r = list.reduce((s, o) => s + Number(o.price || 0), 0);
+        const c = list.reduce((s, o) => s + Number(o.cost || 0), 0);
+        const p = r - c;
+        return `
+          <div class="flex items-center justify-between rounded-xl px-3 py-2" style="background: var(--input-bg);">
+            <span class="font-bold">${g} (${list.length})</span>
+            <span class="${p >= 0 ? "text-emerald-400" : "text-rose-400"} font-black">${p >= 0 ? "+" : ""}${p.toLocaleString()} Ks</span>
           </div>
-          ${o.status === "pending" ? `
-            <div class="flex gap-1.5">
-              <button type="button" data-o="${o.id}" data-st="completed" class="rounded-lg bg-emerald-600 px-3 py-1 text-[10px] font-bold text-white">${t("complete")}</button>
-              <button type="button" data-o="${o.id}" data-st="refunded" class="rounded-lg bg-rose-600 px-3 py-1 text-[10px] font-bold text-white">${t("refund")}</button>
-            </div>
-          ` : ""}
+        `;
+      }).join("");
+
+      // Notifications
+      $("notiList").innerHTML = shared.notifications.map((n) => `
+        <div class="app-card ${n.kind === "rejected" ? "st-rejected" : n.kind === "approved" ? "st-approved" : "st-pending"} flex items-center justify-between gap-2 rounded-2xl px-3 py-2.5 text-xs">
+          <span>${n.text}</span>
+          ${n.unread ? `<span class="rounded-full bg-indigo-600 px-2 py-0.5 text-[9px] font-bold text-white">NEW</span>` : ""}
         </div>
       `).join("");
-
-      $("orderList").querySelectorAll("[data-o]").forEach((b) => b.addEventListener("click", () => {
-        const ord = shared.orders.find((y) => y.id === b.dataset.o);
-        if (!ord || ord.status !== "pending") return;
-        const next = b.dataset.st;
-        ord.status = next;
-        if (next === "refunded") {
-          shared.users[ord.uid] = shared.users[ord.uid] || { name: ord.uid, wallet: 0 };
-          shared.users[ord.uid].wallet = Number(shared.users[ord.uid].wallet || 0) + Number(ord.price || 0);
-        }
-        shared.logs.unshift(`Order ${ord.id} (${ord.uid}) -> ${next}`);
-        saveAndSync(t("toast"));
-      }));
-
-      $("logList").innerHTML = shared.logs.map((l) => `<p class="rounded-lg px-2.5 py-1.5" style="background: var(--input-bg);">${l}</p>`).join("");
     }
 
-    document.querySelectorAll(".dock-btn").forEach((b) => b.addEventListener("click", () => {
-      const nav = b.dataset.nav;
-      document.querySelectorAll(".dock-btn").forEach((x) => x.classList.toggle("dock-active", x.dataset.nav === nav));
-      ["topups", "orders", "wallet"].forEach((v) => $(`view-${v}`).classList.toggle("hidden", v !== nav));
+    function openNav(nav) {
+      document.querySelectorAll(".dock-btn").forEach((b) => {
+        const on = b.dataset.nav === nav;
+        b.classList.toggle("dock-active", on);
+        b.classList.toggle("font-bold", on);
+        b.classList.toggle("font-semibold", !on);
+      });
+      ["orders", "topups", "wallet", "noti"].forEach((v) => $(`view-${v}`).classList.toggle("hidden", v !== nav));
+    }
+
+    document.querySelectorAll(".dock-btn").forEach((b) => b.addEventListener("click", () => openNav(b.dataset.nav)));
+    $("notiBtn").addEventListener("click", () => openNav("noti"));
+    $("clearNotiBtn").addEventListener("click", () => {
+      shared.notifications.forEach((n) => { n.unread = false; });
+      saveAndSync(t("toast"));
+    });
+
+    document.querySelectorAll(".ostab").forEach((b) => b.addEventListener("click", () => {
+      ordTab = b.dataset.ostab;
+      document.querySelectorAll(".ostab").forEach((x) => x.classList.toggle("subtab-on", x.dataset.ostab === ordTab));
+      renderAll();
+    }));
+    document.querySelectorAll(".tstab").forEach((b) => b.addEventListener("click", () => {
+      tuTab = b.dataset.tstab;
+      document.querySelectorAll(".tstab").forEach((x) => x.classList.toggle("subtab-on", x.dataset.tstab === tuTab));
+      renderAll();
     }));
 
     $("closeSlipBtn").addEventListener("click", () => { $("slipModal").classList.add("hidden"); $("slipModal").classList.remove("flex"); });
@@ -323,18 +570,19 @@
       if (!uid || !delta) return;
       shared.users[uid] = shared.users[uid] || { name: uid, wallet: 0 };
       shared.users[uid].wallet = Number(shared.users[uid].wallet || 0) + delta;
-      shared.logs.unshift(`Wallet ${uid}: ${delta >= 0 ? "+" : ""}${delta} (${note || "manual"})`);
+      pushNoti(`Wallet ${uid}: ${delta >= 0 ? "+" : ""}${delta} (${note || "manual"})`, delta >= 0 ? "approved" : "rejected");
       $("wUid").value = ""; $("wDelta").value = ""; $("wNote").value = "";
       saveAndSync(t("toast"));
     });
+
     $("themeBtn").addEventListener("click", () => {
       const isLight = document.documentElement.classList.toggle("light");
       $("themeIcon").setAttribute("data-lucide", isLight ? "moon" : "sun");
       lucide.createIcons();
     });
     $("langBtn").addEventListener("click", () => { lang = lang === "my" ? "en" : "my"; applyLang(); });
-    $("tuSearch").addEventListener("input", renderAll);
-    $("tuFilter").addEventListener("change", renderAll);
+    ["ordSearch", "ordGameFilter", "tuSearch"].forEach((id) => $(id).addEventListener("input", renderAll));
+    $("ordGameFilter").addEventListener("change", renderAll);
 
     window.addEventListener("storage", (e) => { if (e.key === SYNC_KEY) { shared = loadShared(); renderAll(); } });
     if (channel) channel.onmessage = () => { shared = loadShared(); renderAll(); };
