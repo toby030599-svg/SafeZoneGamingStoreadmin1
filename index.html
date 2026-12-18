@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SafeZone Admin 1 — Shell</title>
+  <title>SafeZone Admin 1 — Wireframe Shell</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <style>
@@ -24,11 +24,17 @@
       font-size: 13px; line-height: 1.5; min-height: 100dvh;
     }
     .app-card { background: var(--card-bg); border: 1px solid var(--card-border); }
-    input, select { background: var(--input-bg) !important; color: var(--text-main) !important; border: 1px solid var(--card-border) !important; font-size: 12.5px !important; }
+    input, select {
+      background: var(--input-bg) !important;
+      color: var(--text-main) !important;
+      border: 1px solid var(--card-border) !important;
+      font-size: 12.5px !important;
+    }
     .dock-active { background: linear-gradient(135deg, #6366f1, #4f46e5) !important; color: #fff !important; }
   </style>
 </head>
 <body class="flex min-h-dvh flex-col pb-20">
+  <!-- Compact Top Bar -->
   <header class="sticky top-0 z-30 border-b border-indigo-400/20 backdrop-blur-md" style="background: var(--header-bg);">
     <div class="mx-auto flex max-w-5xl items-center justify-between gap-2 px-3 py-2">
       <div class="flex min-w-0 items-center gap-2">
@@ -36,9 +42,9 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 data-i18n="hdrTitle" class="truncate text-xs font-black whitespace-nowrap sm:text-sm">SafeZone Admin 1</h1>
-            <span class="shrink-0 rounded-full bg-indigo-500/20 px-1.5 py-0.5 text-[9px] font-bold whitespace-nowrap text-indigo-300">SHELL</span>
+            <span class="shrink-0 rounded-full bg-indigo-500/20 px-1.5 py-0.5 text-[9px] font-bold whitespace-nowrap text-indigo-300">DRAFT</span>
           </div>
-          <p data-i18n="hdrSub" class="hidden truncate text-[10px] sm:block" style="color: var(--text-sub);">Top-Up & Game Orders Shell</p>
+          <p data-i18n="hdrSub" class="hidden truncate text-[10px] sm:block" style="color: var(--text-sub);">Finance, Top-Ups & Orders Wireframe</p>
         </div>
       </div>
       <div class="flex shrink-0 items-center gap-1.5">
@@ -51,22 +57,33 @@
   </header>
 
   <main class="mx-auto w-full max-w-5xl flex-1 space-y-3.5 px-3 pt-3.5">
+    <!-- Integration Slots Placeholder (Not wired yet) -->
+    <section class="flex flex-wrap items-center gap-1.5 text-[10px]">
+      <span class="font-semibold opacity-70" data-i18n="slotsLbl">Planned Connectors:</span>
+      <span class="rounded-full border border-indigo-400/25 px-2 py-0.5 opacity-75">Firebase</span>
+      <span class="rounded-full border border-indigo-400/25 px-2 py-0.5 opacity-75">TG Bot</span>
+      <span class="rounded-full border border-indigo-400/25 px-2 py-0.5 opacity-75">Sheets</span>
+      <span class="rounded-full border border-indigo-400/25 px-2 py-0.5 opacity-75">Drive</span>
+      <span class="rounded-full border border-indigo-400/25 px-2 py-0.5 opacity-75">Supabase</span>
+    </section>
+
+    <!-- KPI Strip -->
     <section class="grid grid-cols-3 gap-2">
       <div class="app-card rounded-2xl px-3 py-2">
-        <p data-i18n="kpiTopups" class="text-[10px]" style="color: var(--text-sub);">Top-Ups</p>
+        <p data-i18n="kpiTopups" class="text-[10px]" style="color: var(--text-sub);">Pending Top-Ups</p>
         <p id="kpiTopups" class="mt-0.5 text-base font-black text-amber-400">2</p>
       </div>
       <div class="app-card rounded-2xl px-3 py-2">
-        <p data-i18n="kpiOrders" class="text-[10px]" style="color: var(--text-sub);">Orders</p>
+        <p data-i18n="kpiOrders" class="text-[10px]" style="color: var(--text-sub);">Pending Orders</p>
         <p id="kpiOrders" class="mt-0.5 text-base font-black text-indigo-400">2</p>
       </div>
       <div class="app-card rounded-2xl px-3 py-2">
-        <p data-i18n="kpiLogs" class="text-[10px]" style="color: var(--text-sub);">Audit Logs</p>
+        <p data-i18n="kpiLogs" class="text-[10px]" style="color: var(--text-sub);">Audit Preview</p>
         <p id="kpiLogs" class="mt-0.5 text-base font-black text-emerald-400">1</p>
       </div>
     </section>
 
-    <!-- Top-Ups Shell -->
+    <!-- 1. TOP-UPS -->
     <section id="view-topups" class="space-y-2.5">
       <div class="flex flex-wrap gap-2">
         <input id="tuSearch" data-i18n-ph="searchPh" type="text" class="flex-1 rounded-xl px-3 py-2" />
@@ -80,40 +97,50 @@
       <div id="topupList" class="grid grid-cols-1 gap-2.5 sm:grid-cols-2"></div>
     </section>
 
-    <!-- Orders Shell -->
+    <!-- 2. ORDERS -->
     <section id="view-orders" class="hidden space-y-2.5">
+      <div class="flex flex-wrap gap-2">
+        <input id="ordSearch" data-i18n-ph="ordSearchPh" type="text" class="flex-1 rounded-xl px-3 py-2" />
+        <select id="ordFilter" class="rounded-xl px-3 py-2">
+          <option value="all">All</option>
+          <option value="pending">Pending</option>
+          <option value="completed">Completed</option>
+          <option value="refunded">Refunded</option>
+        </select>
+      </div>
       <div id="orderList" class="space-y-2"></div>
     </section>
 
-    <!-- Wallet & Audit Shell -->
+    <!-- 3. WALLET & AUDIT -->
     <section id="view-wallet" class="hidden space-y-3">
       <div class="app-card space-y-2.5 rounded-2xl p-3.5">
-        <h2 data-i18n="walletHdr" class="text-xs font-black sm:text-sm">Manual Wallet Adjust</h2>
+        <h2 data-i18n="walletHdr" class="text-xs font-black sm:text-sm">Manual Wallet Adjust (Draft)</h2>
         <div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
           <input id="wUid" data-i18n-ph="uidPh" type="text" class="rounded-xl px-3 py-2" />
           <input id="wDelta" data-i18n-ph="deltaPh" type="number" class="rounded-xl px-3 py-2" />
           <input id="wNote" data-i18n-ph="notePh" type="text" class="rounded-xl px-3 py-2" />
         </div>
-        <button id="wApplyBtn" data-i18n="applyBtn" type="button" class="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white">Preview Adjust</button>
+        <button id="wApplyBtn" data-i18n="applyBtn" type="button" class="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white">Add Preview Log</button>
       </div>
       <div class="app-card space-y-2 rounded-2xl p-3.5">
-        <h3 data-i18n="auditHdr" class="text-xs font-black">Audit Log (Local Preview)</h3>
+        <h3 data-i18n="auditHdr" class="text-xs font-black">Audit Log (Draft)</h3>
         <div id="auditList" class="space-y-1.5 text-xs"></div>
       </div>
     </section>
   </main>
 
-  <!-- Slip Preview Modal Shell -->
+  <!-- Slip Preview Modal -->
   <div id="slipModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4">
     <div class="app-card w-full max-w-md space-y-3 rounded-2xl p-4">
       <div class="flex items-center justify-between">
         <p id="slipTitle" class="text-xs font-black">Slip Preview</p>
         <button id="closeSlipBtn" type="button" class="rounded-lg bg-slate-700 px-2.5 py-1 text-xs font-bold text-white">×</button>
       </div>
-      <img id="slipImg" src="" alt="slip" class="max-h-80 w-full rounded-xl object-contain bg-black/40" />
+      <img id="slipImg" src="" alt="slip" class="max-h-80 w-full rounded-xl bg-black/40 object-contain" />
     </div>
   </div>
 
+  <!-- Bottom Dock -->
   <nav class="fixed inset-x-0 bottom-2.5 z-30 px-3">
     <div class="app-card mx-auto grid max-w-md grid-cols-3 gap-1 rounded-full p-1 backdrop-blur-md">
       <button type="button" data-nav="topups" class="dock-btn dock-active rounded-full py-1.5 text-xs font-bold" data-i18n="navTopups">Top-Ups</button>
@@ -128,22 +155,26 @@
     const $ = (id) => document.getElementById(id);
     const I18N = {
       my: {
-        langBtn: "EN", hdrTitle: "SafeZone Admin 1", hdrSub: "ငွေဖြည့် & Order အခွံ",
-        kpiTopups: "ငွေဖြည့်", kpiOrders: "Orders", kpiLogs: "မှတ်တမ်း",
-        searchPh: "UID / နာမည် ရှာရန်...", walletHdr: "Wallet ချိန်ညှိရန် (Preview)",
-        uidPh: "User UID", deltaPh: "ပမာဏ (+ / -)", notePh: "အကြောင်းရင်း", applyBtn: "Preview ထည့်မည်",
-        auditHdr: "Audit Log (Local Preview)", navTopups: "Top-Ups", navOrders: "Orders", navWallet: "Wallet",
+        langBtn: "EN", hdrTitle: "SafeZone Admin 1", hdrSub: "ငွေဖြည့် & Order ပုံကြမ်း",
+        slotsLbl: "နောက်ပိုင်းချိတ်မည့် ဝန်ဆောင်မှုများ:",
+        kpiTopups: "စောင့်ဆိုင်း ငွေဖြည့်", kpiOrders: "စောင့်ဆိုင်း Order", kpiLogs: "မှတ်တမ်း",
+        searchPh: "UID / နာမည် ရှာရန်...", ordSearchPh: "Game / UID ရှာရန်...",
+        walletHdr: "Wallet ချိန်ညှိရန် (ပုံကြမ်း)", uidPh: "User UID", deltaPh: "ပမာဏ (+ / -)", notePh: "အကြောင်းရင်း",
+        applyBtn: "Preview ထည့်မည်", auditHdr: "Audit Log (ပုံကြမ်း)",
+        navTopups: "Top-Ups", navOrders: "Orders", navWallet: "Wallet",
         slipBtn: "Slip ကြည့်မည်", approve: "Approve", reject: "Reject", complete: "Complete", refund: "Refund",
-        reasonPh: "Reject / Refund အကြောင်းရင်း...", toast: "Local preview update ဖြစ်ပါတယ်"
+        reasonPh: "Note / အကြောင်းရင်း...", toast: "Draft state ပြောင်းလဲပြီးပါပြီ"
       },
       en: {
-        langBtn: "MY", hdrTitle: "SafeZone Admin 1", hdrSub: "Top-Up & Game Orders Shell",
-        kpiTopups: "Top-Ups", kpiOrders: "Orders", kpiLogs: "Audit Logs",
-        searchPh: "Search UID / name...", walletHdr: "Manual Wallet Adjust (Preview)",
-        uidPh: "User UID", deltaPh: "Amount (+ / -)", notePh: "Reason", applyBtn: "Add Preview Log",
-        auditHdr: "Audit Log (Local Preview)", navTopups: "Top-Ups", navOrders: "Orders", navWallet: "Wallet",
+        langBtn: "MY", hdrTitle: "SafeZone Admin 1", hdrSub: "Finance, Top-Ups & Orders Wireframe",
+        slotsLbl: "Planned Connectors:",
+        kpiTopups: "Pending Top-Ups", kpiOrders: "Pending Orders", kpiLogs: "Audit Preview",
+        searchPh: "Search UID / name...", ordSearchPh: "Search game / UID...",
+        walletHdr: "Manual Wallet Adjust (Draft)", uidPh: "User UID", deltaPh: "Amount (+ / -)", notePh: "Reason",
+        applyBtn: "Add Preview Log", auditHdr: "Audit Log (Draft)",
+        navTopups: "Top-Ups", navOrders: "Orders", navWallet: "Wallet",
         slipBtn: "View Slip", approve: "Approve", reject: "Reject", complete: "Complete", refund: "Refund",
-        reasonPh: "Reject / Refund reason...", toast: "Updated in local shell"
+        reasonPh: "Note / reason...", toast: "Updated in draft state"
       }
     };
 
@@ -157,11 +188,14 @@
         { id: "o1", uid: "uid-001", game: "MLBB", pkg: "257 Diamonds", price: 12000, status: "pending", note: "" },
         { id: "o2", uid: "uid-003", game: "PUBG", pkg: "60 UC", price: 3500, status: "pending", note: "" }
       ],
-      audits: [{ text: "Init shell — no Firebase connected" }]
+      audits: ["Draft initialized (connectors pending)"]
     };
 
     const t = (k) => I18N[state.lang][k] ?? k;
-    function toast(msg) { const el = $("toast"); el.textContent = msg; el.classList.remove("hidden"); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.add("hidden"), 1800); }
+    function toast(msg) {
+      const el = $("toast"); el.textContent = msg; el.classList.remove("hidden");
+      clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.add("hidden"), 1800);
+    }
 
     function applyLang() {
       $("langBtn").textContent = t("langBtn");
@@ -187,7 +221,7 @@
           <p class="text-[11px]" style="color: var(--text-sub);">${x.method} • ${x.uid}</p>
           <button type="button" data-slip="${x.id}" class="rounded-lg bg-indigo-500/20 px-2.5 py-1 text-[10px] font-bold text-indigo-300">${t("slipBtn")}</button>
           ${x.status === "pending" ? `
-            <input data-tu-note="${x.id}" type="text" value="${x.note \vert{}\vert{} ""}" placeholder="${t("reasonPh")}" class="w-full rounded-lg px-2.5 py-1.5 text-xs" />
+            <input data-tu-note="${x.id}" type="text" value="${x.note || ""}" placeholder="${t("reasonPh")}" class="w-full rounded-lg px-2.5 py-1.5 text-xs" />
             <div class="flex gap-1.5">
               <button type="button" data-tu="${x.id}" data-st="approved" class="rounded-lg bg-emerald-600 px-3 py-1 text-[10px] font-bold text-white">${t("approve")}</button>
               <button type="button" data-tu="${x.id}" data-st="rejected" class="rounded-lg bg-rose-600 px-3 py-1 text-[10px] font-bold text-white">${t("reject")}</button>
@@ -209,11 +243,14 @@
         if (!item || item.status !== "pending") return;
         const note = (document.querySelector(`[data-tu-note="${item.id}"]`)?.value || "").trim();
         item.status = b.dataset.st; item.note = note;
-        state.audits.unshift(`Top-up ${item.id} -> ${item.status} ${note ? `(${note})` : ""}`);
+        state.audits.unshift(`Top-up ${item.id} -> ${item.status}${note ? ` (${note})` : ""}`);
         renderAll(); toast(t("toast"));
       }));
 
-      $("orderList").innerHTML = state.orders.map((o) => `
+      const oq = ($("ordSearch").value || "").trim().toLowerCase();
+      const of = $("ordFilter").value;
+      const ordList = state.orders.filter((o) => (of === "all" || o.status === of) && (!oq || o.game.toLowerCase().includes(oq) || o.pkg.toLowerCase().includes(oq) || o.uid.toLowerCase().includes(oq)));
+      $("orderList").innerHTML = ordList.map((o) => `
         <div class="app-card flex flex-wrap items-center justify-between gap-2 rounded-2xl p-3">
           <div>
             <p class="text-xs font-bold">${o.game} — ${o.pkg} <span class="text-indigo-400">(${o.price.toLocaleString()} Ks)</span></p>
@@ -249,7 +286,7 @@
     $("wApplyBtn").addEventListener("click", () => {
       const uid = $("wUid").value.trim(), delta = $("wDelta").value.trim(), note = $("wNote").value.trim();
       if (!uid || !delta) return;
-      state.audits.unshift(`Wallet ${uid}: ${delta} (${note || "manual"})`);
+      state.audits.unshift(`Wallet ${uid}: ${delta} (${note || "draft"})`);
       $("wUid").value = ""; $("wDelta").value = ""; $("wNote").value = "";
       renderAll(); toast(t("toast"));
     });
@@ -261,6 +298,8 @@
     $("langBtn").addEventListener("click", () => { state.lang = state.lang === "my" ? "en" : "my"; applyLang(); });
     $("tuSearch").addEventListener("input", renderAll);
     $("tuFilter").addEventListener("change", renderAll);
+    $("ordSearch").addEventListener("input", renderAll);
+    $("ordFilter").addEventListener("change", renderAll);
 
     applyLang();
     lucide.createIcons();
