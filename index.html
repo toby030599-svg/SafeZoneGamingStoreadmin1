@@ -39,7 +39,7 @@
       background: var(--card-bg);
       border: 1px solid var(--card-border);
       box-shadow: 0 10px 24px -18px rgba(79, 70, 229, 0.35);
-      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, opacity 0.25s ease;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
     }
     .app-card:hover {
       border-color: rgba(129, 140, 248, 0.52);
@@ -57,24 +57,15 @@
       border-color: rgba(244, 63, 94, 0.72) !important;
       background: linear-gradient(180deg, rgba(225, 29, 72, 0.24), rgba(127, 29, 29, 0.14) 65%, var(--card-bg)) !important;
     }
-    input, select {
+    input {
       background: var(--input-bg) !important;
       color: var(--text-main) !important;
       border: 1px solid var(--card-border) !important;
       font-size: 12.5px !important;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
-    select {
-      appearance: none;
-      -webkit-appearance: none;
-      padding-right: 2rem !important;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23a5b4fc' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
-      background-repeat: no-repeat !important;
-      background-position: right 0.6rem center !important;
-      cursor: pointer;
-    }
-    input:hover, select:hover { border-color: rgba(129, 140, 248, 0.6) !important; }
-    input:focus, select:focus {
+    input:hover { border-color: rgba(129, 140, 248, 0.6) !important; }
+    input:focus {
       outline: none !important;
       border-color: #818cf8 !important;
       box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.22) !important;
@@ -169,16 +160,17 @@
             <span data-i18n="tabRejected">Rejected</span> (<span id="cntOrdRejected">0</span>)
           </button>
         </div>
-        <div class="flex w-full gap-2 sm:w-auto">
-          <input id="ordSearch" data-i18n-ph="searchOrd" type="text" class="flex-1 rounded-xl px-3 py-1.5 sm:w-48" />
-          <select id="ordGameFilter" class="rounded-xl px-3 py-1.5">
-            <option value="all">All Games</option>
-            <option value="MLBB">MLBB</option>
-            <option value="PUBG">PUBG</option>
-            <option value="FF">Free Fire</option>
-          </select>
-        </div>
+        <input id="ordSearch" data-i18n-ph="searchOrd" type="text" class="w-full rounded-xl px-3 py-1.5 sm:w-56" />
       </div>
+
+      <!-- Game Chips (Replaces select) -->
+      <div class="flex flex-wrap gap-1.5">
+        <button type="button" data-game="all" class="gchip subtab-on rounded-full border border-indigo-400/25 px-2.5 py-0.5 text-[10px] font-bold">All</button>
+        <button type="button" data-game="MLBB" class="gchip hover-pill rounded-full border border-indigo-400/25 px-2.5 py-0.5 text-[10px] font-bold">MLBB</button>
+        <button type="button" data-game="PUBG" class="gchip hover-pill rounded-full border border-indigo-400/25 px-2.5 py-0.5 text-[10px] font-bold">PUBG</button>
+        <button type="button" data-game="FF" class="gchip hover-pill rounded-full border border-indigo-400/25 px-2.5 py-0.5 text-[10px] font-bold">Free Fire</button>
+      </div>
+
       <div id="orderList" class="grid grid-cols-1 gap-2.5 sm:grid-cols-2"></div>
     </section>
 
@@ -219,14 +211,14 @@
       </div>
     </section>
 
-    <!-- 4. NOTIFICATIONS CENTER (Auto-read & Auto-dismiss) -->
+    <!-- 4. NOTIFICATIONS CENTER (Kept as history, unread stops incrementing once viewed) -->
     <section id="view-noti" class="hidden space-y-2.5">
       <div class="flex items-center justify-between gap-2">
         <div>
           <h2 data-i18n="notiHdr" class="text-xs font-black sm:text-sm">Notifications</h2>
-          <p data-i18n="notiAutoHint" class="text-[10px]" style="color: var(--text-sub);">ဖတ်ပြီးတာနဲ့ အလိုအလျောက် ပျောက်သွားပါမည်</p>
+          <p data-i18n="notiHint" class="text-[10px]" style="color: var(--text-sub);">ကြည့်ပြီးသား noti များကို ဖတ်ပြီးအဖြစ် မှတ်ထားပါမည်</p>
         </div>
-        <button id="clearNotiBtn" type="button" class="app-card hover-pill rounded-full px-3 py-1 text-[10px] font-bold" data-i18n="clearNow">Clear Now</button>
+        <button id="markAllReadBtn" type="button" class="app-card hover-pill rounded-full px-3 py-1 text-[10px] font-bold" data-i18n="markRead">Mark All Read</button>
       </div>
       <div id="notiList" class="space-y-2"></div>
     </section>
@@ -243,7 +235,7 @@
     </div>
   </div>
 
-  <!-- Readable Noti Detail Modal (Auto-dismiss on close) -->
+  <!-- Readable Noti Detail Modal -->
   <div id="notiModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4">
     <div class="app-card w-full max-w-md space-y-3 rounded-2xl p-4">
       <div class="flex items-center justify-between">
@@ -252,7 +244,7 @@
       </div>
       <h3 id="notiModalTitle" class="text-sm font-black"></h3>
       <p id="notiModalBody" class="rounded-xl p-3 text-xs leading-relaxed" style="background: var(--input-bg);"></p>
-      <button id="closeNotiModalBtn" type="button" class="w-full rounded-xl bg-indigo-600 py-2 text-xs font-bold text-white" data-i18n="doneRead">ဖတ်ပြီး ပိတ်မည်</button>
+      <button id="closeNotiModalBtn" type="button" class="w-full rounded-xl bg-indigo-600 py-2 text-xs font-bold text-white" data-i18n="closeBtn">ပိတ်မည်</button>
     </div>
   </div>
 
@@ -282,12 +274,12 @@
         searchOrd: "Game / UID ရှာရန်...", searchTu: "UID / နာမည် ရှာရန်...",
         pnlHdr: "Game အလိုက် အရှုံးအမြတ် စာရင်း", walletHdr: "Wallet ချိန်ညှိရန်",
         uidPh: "User UID", deltaPh: "ပမာဏ (+ / -)", notePh: "အကြောင်းရင်း", applyBtn: "အတည်ပြုမည်",
-        notiHdr: "အသိပေးချက်များ (Notifications)", notiAutoHint: "ဖတ်ပြီးတာနဲ့ အလိုအလျောက် ပျောက်သွားပါမည်",
-        clearNow: "အကုန်ရှင်းမည်", doneRead: "ဖတ်ပြီး ပိတ်မည်",
+        notiHdr: "အသိပေးချက်များ (Notifications)", notiHint: "ကြည့်ပြီးသား noti များကို ဖတ်ပြီးအဖြစ် မှတ်ထားပါမည်",
+        markRead: "အားလုံးဖတ်ပြီး", closeBtn: "ပိတ်မည်",
         navOrders: "Orders", navTopups: "Top-Ups", navWallet: "Profit & Wallet", navNoti: "Alerts",
         slipBtn: "Slip ကြည့်မည်", approve: "Approve", reject: "Reject",
         reasonPh: "Note / Reject အကြောင်းရင်း...", toast: "Sync ပြီးပါပြီ",
-        profitLbl: "မြတ်", lossLbl: "ရှုံး", costLbl: "Cost", sellLbl: "Sell"
+        profitLbl: "မြတ်", lossLbl: "ရှုံး", costLbl: "Cost", sellLbl: "Sell", readLbl: "ဖတ်ပြီး"
       },
       en: {
         langBtn: "MY", hdrTitle: "SafeZone Admin 1", hdrSub: "Orders, Top-Ups, Wallet & P&L",
@@ -297,12 +289,12 @@
         searchOrd: "Search game / UID...", searchTu: "Search UID / name...",
         pnlHdr: "Profit & Loss by Game", walletHdr: "Manual Wallet Adjust",
         uidPh: "User UID", deltaPh: "Amount (+ / -)", notePh: "Reason", applyBtn: "Apply Wallet",
-        notiHdr: "Notifications", notiAutoHint: "Auto-dismisses after viewing",
-        clearNow: "Clear Now", doneRead: "Mark Read & Close",
+        notiHdr: "Notifications", notiHint: "Viewed notifications stay in history as read",
+        markRead: "Mark All Read", closeBtn: "Close",
         navOrders: "Orders", navTopups: "Top-Ups", navWallet: "Profit & Wallet", navNoti: "Alerts",
         slipBtn: "View Slip", approve: "Approve", reject: "Reject",
         reasonPh: "Note / reject reason...", toast: "Synced",
-        profitLbl: "Profit", lossLbl: "Loss", costLbl: "Cost", sellLbl: "Sell"
+        profitLbl: "Profit", lossLbl: "Loss", costLbl: "Cost", sellLbl: "Sell", readLbl: "Read"
       }
     };
 
@@ -322,7 +314,7 @@
         { id: "o3", uid: "uid-002", game: "FF", pkg: "100 Diamonds", price: 5000, cost: 4100, status: "approved", note: "Delivered" }
       ],
       notifications: [
-        { id: "n1", title: "Pending Order", text: "Order o1 (MLBB) စောင့်ဆိုင်းနေပါသည်", kind: "pending", time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) }
+        { id: "n1", title: "Pending Order", text: "Order o1 (MLBB) စောင့်ဆိုင်းနေပါသည်", kind: "pending", unread: true, time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) }
       ]
     };
 
@@ -348,9 +340,7 @@
     let lang = localStorage.getItem("sz_a1_lang") === "en" ? "en" : "my";
     let ordTab = "pending";
     let tuTab = "pending";
-    let activeNotiId = null;
-    let notiAutoTimer = null;
-    let notiPaused = false;
+    let gameFilter = "all";
     const t = (k) => I18N[lang][k] ?? k;
 
     function pushNoti(title, text, kind = "info") {
@@ -359,9 +349,10 @@
         title,
         text,
         kind,
+        unread: true,
         time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
       });
-      shared.notifications = shared.notifications.slice(0, 30);
+      shared.notifications = shared.notifications.slice(0, 60);
     }
 
     function saveAndSync(msg) {
@@ -373,7 +364,7 @@
 
     function toast(msg) {
       const el = $("toast"); el.textContent = msg; el.classList.remove("hidden");
-      clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.add("hidden"), 2200);
+      clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.add("hidden"), 2000);
     }
 
     function applyLang() {
@@ -396,34 +387,17 @@
       return "bg-amber-500/20 text-amber-300";
     }
 
-    function scheduleNotiAutoDismiss() {
-      clearTimeout(notiAutoTimer);
-      if (!shared.notifications.length || notiPaused) return;
-      notiAutoTimer = setTimeout(() => {
-        if ($("view-noti").classList.contains("hidden") || notiPaused) return;
-        shared.notifications = [];
-        saveAndSync();
-      }, 2200);
-    }
-
     function openNotiReader(n) {
-      activeNotiId = n.id;
+      n.unread = false;
+      localStorage.setItem(SYNC_KEY, JSON.stringify(shared));
+      channel?.postMessage({ type: "state_updated", source: "admin1" });
       $("notiModalKind").textContent = n.kind || "INFO";
       $("notiModalTime").textContent = n.time || "";
       $("notiModalTitle").textContent = n.title || "Notification";
       $("notiModalBody").textContent = n.text || "";
       $("notiModal").classList.remove("hidden");
       $("notiModal").classList.add("flex");
-    }
-
-    function closeNotiReaderAndDismiss() {
-      if (activeNotiId) {
-        shared.notifications = shared.notifications.filter((x) => x.id !== activeNotiId);
-        activeNotiId = null;
-        saveAndSync();
-      }
-      $("notiModal").classList.add("hidden");
-      $("notiModal").classList.remove("flex");
+      renderAll();
     }
 
     function renderAll() {
@@ -439,9 +413,9 @@
       $("kpiPendingOrd").textContent = String(shared.orders.filter((o) => o.status === "pending").length);
       $("kpiPendingTu").textContent = String(shared.topups.filter((x) => x.status === "pending").length);
 
-      const notiCount = shared.notifications.length;
-      $("notiBadge").textContent = String(notiCount);
-      $("notiBadge").classList.toggle("hidden", notiCount === 0);
+      const unreadCount = shared.notifications.filter((n) => n.unread !== false).length;
+      $("notiBadge").textContent = String(unreadCount);
+      $("notiBadge").classList.toggle("hidden", unreadCount === 0);
 
       $("cntOrdPending").textContent = String(shared.orders.filter((o) => o.status === "pending").length);
       $("cntOrdApproved").textContent = String(shared.orders.filter((o) => o.status === "approved" || o.status === "completed").length);
@@ -453,13 +427,12 @@
 
       // Orders
       const oq = ($("ordSearch").value || "").trim().toLowerCase();
-      const og = $("ordGameFilter").value;
       const ordFiltered = shared.orders.filter((o) => {
         const matchTab =
           ordTab === "pending" ? o.status === "pending" :
           ordTab === "approved" ? (o.status === "approved" || o.status === "completed") :
           (o.status === "rejected" || o.status === "refunded");
-        const matchGame = og === "all" || o.game === og;
+        const matchGame = gameFilter === "all" || o.game === gameFilter;
         const matchQ = !oq || o.game.toLowerCase().includes(oq) || o.pkg.toLowerCase().includes(oq) || o.uid.toLowerCase().includes(oq);
         return matchTab && matchGame && matchQ;
       });
@@ -568,23 +541,27 @@
         `;
       }).join("");
 
-      // Notifications
-      $("notiList").innerHTML = shared.notifications.length ? shared.notifications.map((n) => `
-        <button type="button" data-noti-open="${n.id}" class="app-card ${n.kind === "rejected" ? "st-rejected" : n.kind === "approved" ? "st-approved" : "st-pending"} flex w-full items-center justify-between gap-2 rounded-2xl px-3 py-2.5 text-left text-xs">
-          <div class="min-w-0">
-            <p class="font-black">${n.title || "Notification"}</p>
-            <p class="truncate" style="color: var(--text-sub);">${n.text}</p>
-          </div>
-          <span class="shrink-0 text-[10px]" style="color: var(--text-sub);">${n.time || ""}</span>
-        </button>
-      `).join("") : `<div class="app-card rounded-2xl p-4 text-center text-xs" style="color: var(--text-sub);">No notifications</div>`;
+      // Notifications (kept in list; unread badge stops counting once read)
+      $("notiList").innerHTML = shared.notifications.length ? shared.notifications.map((n) => {
+        const isUnread = n.unread !== false;
+        return `
+          <button type="button" data-noti-open="${n.id}" class="app-card ${n.kind === "rejected" ? "st-rejected" : n.kind === "approved" ? "st-approved" : "st-pending"} ${isUnread ? "" : "opacity-75"} flex w-full items-center justify-between gap-2 rounded-2xl px-3 py-2.5 text-left text-xs">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <p class="font-black">${n.title || "Notification"}</p>
+                <span class="rounded-full px-1.5 py-0.5 text-[9px] font-bold ${isUnread ? "bg-rose-600 text-white" : "bg-slate-700/60 text-slate-300"}">${isUnread ? "NEW" : t("readLbl")}</span>
+              </div>
+              <p class="truncate" style="color: var(--text-sub);">${n.text}</p>
+            </div>
+            <span class="shrink-0 text-[10px]" style="color: var(--text-sub);">${n.time || ""}</span>
+          </button>
+        `;
+      }).join("") : `<div class="app-card rounded-2xl p-4 text-center text-xs" style="color: var(--text-sub);">No notifications</div>`;
 
       $("notiList").querySelectorAll("[data-noti-open]").forEach((btn) => btn.addEventListener("click", () => {
         const n = shared.notifications.find((x) => x.id === btn.dataset.notiOpen);
         if (n) openNotiReader(n);
       }));
-
-      if (!$("view-noti").classList.contains("hidden")) scheduleNotiAutoDismiss();
     }
 
     function openNav(nav) {
@@ -595,20 +572,28 @@
         b.classList.toggle("font-semibold", !on);
       });
       ["orders", "topups", "wallet", "noti"].forEach((v) => $(`view-${v}`).classList.toggle("hidden", v !== nav));
-      if (nav === "noti") scheduleNotiAutoDismiss();
-      else clearTimeout(notiAutoTimer);
+      if (nav === "noti") {
+        shared.notifications.forEach((n) => { n.unread = false; });
+        saveAndSync();
+      }
     }
 
     document.querySelectorAll(".dock-btn").forEach((b) => b.addEventListener("click", () => openNav(b.dataset.nav)));
     $("notiBtn").addEventListener("click", () => openNav("noti"));
-    $("notiList").addEventListener("mouseenter", () => { notiPaused = true; clearTimeout(notiAutoTimer); });
-    $("notiList").addEventListener("mouseleave", () => { notiPaused = false; scheduleNotiAutoDismiss(); });
-    $("clearNotiBtn").addEventListener("click", () => {
-      clearTimeout(notiAutoTimer);
-      shared.notifications = [];
+    $("markAllReadBtn").addEventListener("click", () => {
+      shared.notifications.forEach((n) => { n.unread = false; });
       saveAndSync(t("toast"));
     });
-    $("closeNotiModalBtn").addEventListener("click", closeNotiReaderAndDismiss);
+    $("closeNotiModalBtn").addEventListener("click", () => {
+      $("notiModal").classList.add("hidden");
+      $("notiModal").classList.remove("flex");
+    });
+
+    document.querySelectorAll(".gchip").forEach((b) => b.addEventListener("click", () => {
+      gameFilter = b.dataset.game;
+      document.querySelectorAll(".gchip").forEach((x) => x.classList.toggle("subtab-on", x.dataset.game === gameFilter));
+      renderAll();
+    }));
 
     document.querySelectorAll(".ostab").forEach((b) => b.addEventListener("click", () => {
       ordTab = b.dataset.ostab;
@@ -638,8 +623,7 @@
       lucide.createIcons();
     });
     $("langBtn").addEventListener("click", () => { lang = lang === "my" ? "en" : "my"; applyLang(); });
-    ["ordSearch", "ordGameFilter", "tuSearch"].forEach((id) => $(id).addEventListener("input", renderAll));
-    $("ordGameFilter").addEventListener("change", renderAll);
+    ["ordSearch", "tuSearch"].forEach((id) => $(id).addEventListener("input", renderAll));
 
     window.addEventListener("storage", (e) => { if (e.key === SYNC_KEY) { shared = loadShared(); renderAll(); } });
     if (channel) channel.onmessage = () => { shared = loadShared(); renderAll(); };
