@@ -3,293 +3,219 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SafeZone Admin 1 — Full Draft Shell</title>
+  <title>SafeZone Admin 1</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <style>
     :root {
-      --bg: #0b0917;
-      --rail: #120e26;
-      --panel: #171230;
-      --line: rgba(148, 163, 184, 0.18);
-      --ink: #f8fafc;
-      --muted: #94a3b8;
-      --field: #0e0a1f;
+      --bg-top: #1a1236;
+      --bg-deep: #090713;
+      --card-bg: rgba(23, 17, 46, 0.96);
+      --card-border: rgba(129, 140, 248, 0.24);
+      --text-main: #f5f3ff;
+      --text-sub: #b3add4;
+      --input-bg: #110c24;
+      --header-bg: rgba(11, 8, 23, 0.94);
     }
     html.light {
-      --bg: #f4f5fb;
-      --rail: #ffffff;
-      --panel: #ffffff;
-      --line: rgba(15, 23, 42, 0.12);
-      --ink: #0f172a;
-      --muted: #64748b;
-      --field: #f8fafc;
+      --bg-top: #f6f4ff;
+      --bg-deep: #e8e4fa;
+      --card-bg: rgba(255, 255, 255, 0.98);
+      --card-border: rgba(79, 70, 229, 0.2);
+      --text-main: #17122b;
+      --text-sub: #5a527a;
+      --input-bg: #f3f1ff;
+      --header-bg: rgba(249, 248, 255, 0.95);
     }
     body {
-      background: var(--bg);
-      color: var(--ink);
+      background: radial-gradient(circle at 50% 0%, var(--bg-top) 0%, var(--bg-deep) 72%);
+      color: var(--text-main);
       font-family: "Noto Sans Myanmar", system-ui, -apple-system, sans-serif;
-      font-size: 12.5px;
-      line-height: 1.45;
+      font-size: 13px;
+      line-height: 1.5;
       min-height: 100dvh;
     }
-    .panel { background: var(--panel); border: 1px solid var(--line); }
-    .rail { background: var(--rail); border-color: var(--line); }
-    input, select, textarea {
-      background: var(--field) !important;
-      color: var(--ink) !important;
-      border: 1px solid var(--line) !important;
-      font-size: 12px !important;
+    .app-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      box-shadow: 0 10px 24px -18px rgba(79, 70, 229, 0.35);
     }
-    .nav-on { background: #4f46e5 !important; color: #fff !important; }
+    input, select {
+      background: var(--input-bg) !important;
+      color: var(--text-main) !important;
+      border: 1px solid var(--card-border) !important;
+      font-size: 12.5px !important;
+    }
+    .dock-active {
+      background: linear-gradient(135deg, #6366f1, #4f46e5) !important;
+      color: #ffffff !important;
+    }
   </style>
 </head>
-<body class="flex min-h-dvh flex-col md:flex-row">
+<body class="flex min-h-dvh flex-col pb-20">
 
-  <!-- Desktop Left Rail -->
-  <aside class="rail hidden w-56 shrink-0 flex-col justify-between border-r p-3 md:flex">
-    <div class="space-y-4">
-      <div class="flex items-center gap-2.5 px-1">
-        <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-600 text-xs font-black text-white">A1</div>
-        <div>
-          <p class="text-xs font-black">SafeZone Admin 1</p>
-          <p class="text-[10px]" style="color: var(--muted);">Full Draft Shell</p>
+  <!-- Compact Top Bar -->
+  <header class="sticky top-0 z-30 border-b border-indigo-400/20 backdrop-blur-md" style="background: var(--header-bg);">
+    <div class="mx-auto flex max-w-5xl items-center justify-between gap-2 px-3 py-2">
+      <div class="flex min-w-0 items-center gap-2">
+        <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-xs font-black text-white">A1</div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 data-i18n="hdrTitle" class="truncate text-xs font-black whitespace-nowrap sm:text-sm">SafeZone Admin 1</h1>
+            <span class="shrink-0 rounded-full bg-emerald-500/20 px-1.5 py-0.5 text-[9px] font-bold whitespace-nowrap text-emerald-300">SYNC</span>
+          </div>
+          <p data-i18n="hdrSub" class="hidden truncate text-[10px] sm:block" style="color: var(--text-sub);">Top-Ups, Orders & Wallet</p>
         </div>
       </div>
-      <nav class="space-y-1">
-        <button type="button" data-nav="topups" class="nav-btn nav-on flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-bold">
-          <i data-lucide="receipt" class="h-3.5 w-3.5"></i><span data-i18n="navTopups">Top-Ups</span>
-        </button>
-        <button type="button" data-nav="orders" class="nav-btn flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold">
-          <i data-lucide="gamepad-2" class="h-3.5 w-3.5"></i><span data-i18n="navOrders">Orders</span>
-        </button>
-        <button type="button" data-nav="wallet" class="nav-btn flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold">
-          <i data-lucide="wallet" class="h-3.5 w-3.5"></i><span data-i18n="navWallet">Wallet & Audit</span>
-        </button>
-        <button type="button" data-nav="connectors" class="nav-btn flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold">
-          <i data-lucide="plug" class="h-3.5 w-3.5"></i><span data-i18n="navConnectors">Connectors</span>
-        </button>
-      </nav>
-    </div>
-    <div id="railConnectorStatus" class="space-y-1 border-t pt-2.5 text-[10px]" style="border-color: var(--line); color: var(--muted);"></div>
-  </aside>
 
-  <!-- Main Workspace -->
-  <div class="flex min-w-0 flex-1 flex-col">
-    <!-- Compact Top Bar -->
-    <header class="rail sticky top-0 z-20 flex items-center justify-between gap-2 border-b px-3 py-2">
-      <div class="flex items-center gap-2 md:hidden">
-        <div class="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-600 text-[11px] font-black text-white">A1</div>
-        <span class="text-xs font-black">Admin 1</span>
-      </div>
-      <div class="hidden items-center gap-2 text-[11px] md:flex" style="color: var(--muted);">
-        <span id="activeSectionLabel" class="font-bold" style="color: var(--ink);">Top-Ups</span>
-        <span>•</span>
-        <span data-i18n="draftNote">UI draft only — no live API calls</span>
-      </div>
-      <div class="flex items-center gap-1.5">
-        <button id="resetDraftBtn" type="button" class="panel rounded-md px-2 py-1 text-[10px] font-bold" data-i18n="resetBtn">Reset</button>
-        <button id="langBtn" type="button" class="panel rounded-md px-2.5 py-1 text-[10px] font-black">EN</button>
-        <button id="themeBtn" type="button" class="panel flex h-7 w-7 items-center justify-center rounded-md" aria-label="Theme">
+      <div class="flex shrink-0 items-center gap-1.5">
+        <button id="langBtn" type="button" class="app-card rounded-full px-2.5 py-1 text-[10px] font-black whitespace-nowrap">EN</button>
+        <button id="themeBtn" type="button" class="app-card flex h-7 w-7 items-center justify-center rounded-full" aria-label="Theme">
           <i id="themeIcon" data-lucide="sun" class="h-3.5 w-3.5"></i>
         </button>
       </div>
-    </header>
-
-    <!-- Mobile Top Tabs -->
-    <div class="rail grid grid-cols-4 gap-1 border-b p-1.5 md:hidden">
-      <button type="button" data-nav="topups" class="nav-btn nav-on rounded-md py-1.5 text-[10px] font-bold" data-i18n="navTopups">Top-Ups</button>
-      <button type="button" data-nav="orders" class="nav-btn rounded-md py-1.5 text-[10px] font-semibold" data-i18n="navOrders">Orders</button>
-      <button type="button" data-nav="wallet" class="nav-btn rounded-md py-1.5 text-[10px] font-semibold" data-i18n="navWallet">Wallet</button>
-      <button type="button" data-nav="connectors" class="nav-btn rounded-md py-1.5 text-[10px] font-semibold" data-i18n="navConnectors">Links</button>
     </div>
+  </header>
 
-    <main class="mx-auto w-full max-w-6xl flex-1 space-y-3 p-3">
-      <!-- KPI Strip -->
-      <div class="grid grid-cols-2 gap-2 sm:grid-cols-5">
-        <div class="panel rounded-xl px-3 py-2">
-          <p class="text-[10px]" style="color: var(--muted);" data-i18n="kpiPendingTu">Pending Top-Ups</p>
-          <p id="kpiTu" class="text-sm font-black text-amber-400">0</p>
-        </div>
-        <div class="panel rounded-xl px-3 py-2">
-          <p class="text-[10px]" style="color: var(--muted);" data-i18n="kpiApprovedTu">Approved Ks</p>
-          <p id="kpiApprovedKs" class="text-sm font-black text-emerald-400">0</p>
-        </div>
-        <div class="panel rounded-xl px-3 py-2">
-          <p class="text-[10px]" style="color: var(--muted);" data-i18n="kpiPendingOrd">Pending Orders</p>
-          <p id="kpiOrd" class="text-sm font-black text-indigo-400">0</p>
-        </div>
-        <div class="panel rounded-xl px-3 py-2">
-          <p class="text-[10px]" style="color: var(--muted);" data-i18n="kpiFlagged">Flagged</p>
-          <p id="kpiFlag" class="text-sm font-black text-rose-400">0</p>
-        </div>
-        <div class="panel col-span-2 rounded-xl px-3 py-2 sm:col-span-1">
-          <p class="text-[10px]" style="color: var(--muted);" data-i18n="kpiAudits">Audit Logs</p>
-          <p id="kpiAud" class="text-sm font-black text-cyan-400">0</p>
-        </div>
+  <main class="mx-auto w-full max-w-5xl flex-1 space-y-3.5 px-3 pt-3.5">
+    <!-- KPIs -->
+    <section class="grid grid-cols-3 gap-2">
+      <div class="app-card rounded-2xl px-3 py-2">
+        <p data-i18n="kpiTopups" class="text-[10px]" style="color: var(--text-sub);">Pending Top-Ups</p>
+        <p id="kpiTopups" class="mt-0.5 text-base font-black text-amber-400">0</p>
       </div>
+      <div class="app-card rounded-2xl px-3 py-2">
+        <p data-i18n="kpiOrders" class="text-[10px]" style="color: var(--text-sub);">Pending Orders</p>
+        <p id="kpiOrders" class="mt-0.5 text-base font-black text-indigo-400">0</p>
+      </div>
+      <div class="app-card rounded-2xl px-3 py-2">
+        <p data-i18n="kpiDone" class="text-[10px]" style="color: var(--text-sub);">Completed</p>
+        <p id="kpiDone" class="mt-0.5 text-base font-black text-emerald-400">0</p>
+      </div>
+    </section>
 
-      <!-- 1. TOP-UPS VIEW -->
-      <section id="view-topups" class="grid grid-cols-1 gap-3 lg:grid-cols-12">
-        <div class="space-y-2 lg:col-span-7">
-          <div class="flex flex-wrap gap-2">
-            <input id="tuSearch" data-i18n-ph="searchTu" type="text" class="min-w-[160px] flex-1 rounded-lg px-3 py-1.5" />
-            <select id="tuFilter" class="rounded-lg px-2.5 py-1.5">
-              <option value="all">All</option>
-              <option value="pending">Pending</option>
-              <option value="approved">Approved</option>
-              <option value="rejected">Rejected</option>
-            </select>
-            <select id="tuMethodFilter" class="rounded-lg px-2.5 py-1.5">
-              <option value="all">All Pay</option>
-              <option value="KBZPay">KBZPay</option>
-              <option value="WavePay">WavePay</option>
-              <option value="AYA Pay">AYA Pay</option>
-            </select>
-          </div>
+    <!-- 1. TOP-UPS -->
+    <section id="view-topups" class="space-y-2.5">
+      <div class="flex gap-2">
+        <input id="tuSearch" data-i18n-ph="searchPh" type="text" class="flex-1 rounded-xl px-3 py-2" />
+        <select id="tuFilter" class="rounded-xl px-3 py-2">
+          <option value="all">All</option>
+          <option value="pending">Pending</option>
+          <option value="approved">Approved</option>
+          <option value="rejected">Rejected</option>
+        </select>
+      </div>
+      <div id="topupList" class="grid grid-cols-1 gap-2.5 sm:grid-cols-2"></div>
+    </section>
 
-          <div class="panel flex flex-wrap items-center justify-between gap-2 rounded-xl px-3 py-2 text-[11px]">
-            <label class="flex items-center gap-1.5 font-semibold">
-              <input id="selectAllTu" type="checkbox" />
-              <span data-i18n="selectedLbl">Selected</span>: <span id="selectedCount">0</span>
-            </label>
-            <div class="flex gap-1.5">
-              <button id="bulkApproveBtn" type="button" class="rounded bg-emerald-600 px-2.5 py-1 text-[10px] font-bold text-white" data-i18n="bulkApprove">Bulk Approve</button>
-              <button id="bulkRejectBtn" type="button" class="rounded bg-rose-600 px-2.5 py-1 text-[10px] font-bold text-white" data-i18n="bulkReject">Bulk Reject</button>
-            </div>
-          </div>
+    <!-- 2. ORDERS -->
+    <section id="view-orders" class="hidden space-y-2.5">
+      <div id="orderList" class="space-y-2"></div>
+    </section>
 
-          <div id="tuRows" class="space-y-2"></div>
+    <!-- 3. WALLET -->
+    <section id="view-wallet" class="hidden space-y-3">
+      <div class="app-card space-y-2.5 rounded-2xl p-3.5">
+        <h2 data-i18n="walletHdr" class="text-xs font-black sm:text-sm">Manual Wallet Adjust</h2>
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
+          <input id="wUid" data-i18n-ph="uidPh" type="text" class="rounded-xl px-3 py-2" />
+          <input id="wDelta" data-i18n-ph="deltaPh" type="number" class="rounded-xl px-3 py-2" />
+          <input id="wNote" data-i18n-ph="notePh" type="text" class="rounded-xl px-3 py-2" />
         </div>
+        <button id="wApplyBtn" data-i18n="applyBtn" type="button" class="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white">Apply Wallet</button>
+      </div>
+      <div class="app-card space-y-1.5 rounded-2xl p-3.5">
+        <h3 data-i18n="logHdr" class="text-xs font-black">Recent Activity</h3>
+        <div id="logList" class="space-y-1.5 text-xs"></div>
+      </div>
+    </section>
+  </main>
 
-        <!-- Slip Inspector -->
-        <div class="panel space-y-2.5 rounded-xl p-3 lg:col-span-5">
-          <div class="flex flex-wrap items-center justify-between gap-1.5">
-            <p class="text-xs font-black" data-i18n="inspectorHdr">Slip Inspector</p>
-            <div class="flex gap-1">
-              <button id="zoomBtn" type="button" class="rounded border px-2 py-0.5 text-[10px]" style="border-color: var(--line);">100%</button>
-              <button id="rotateBtn" type="button" class="rounded border px-2 py-0.5 text-[10px]" style="border-color: var(--line);">Rotate</button>
-              <button id="copyUidBtn" type="button" class="rounded bg-indigo-500/20 px-2 py-0.5 text-[10px] font-bold text-indigo-300">Copy UID</button>
-              <button id="copyAmtBtn" type="button" class="rounded bg-emerald-500/20 px-2 py-0.5 text-[10px] font-bold text-emerald-300">Copy Ks</button>
-            </div>
-          </div>
-
-          <div class="overflow-hidden rounded-lg bg-black/40">
-            <img id="inspImg" src="" alt="slip" class="aspect-[4/3] w-full object-contain transition-transform duration-200" />
-          </div>
-
-          <div id="inspMeta" class="text-[11px]" style="color: var(--muted);"></div>
-          <input id="inspTxRef" data-i18n-ph="txRefPh" type="text" class="w-full rounded-lg px-2.5 py-1.5" />
-          <input id="inspNote" data-i18n-ph="notePh" type="text" class="w-full rounded-lg px-2.5 py-1.5" />
-
-          <div class="flex gap-2">
-            <button id="inspApprove" type="button" class="flex-1 rounded-lg bg-emerald-600 py-1.5 text-xs font-bold text-white" data-i18n="approve">Approve</button>
-            <button id="inspReject" type="button" class="flex-1 rounded-lg bg-rose-600 py-1.5 text-xs font-bold text-white" data-i18n="reject">Reject</button>
-          </div>
-        </div>
-      </section>
-
-      <!-- 2. ORDERS VIEW -->
-      <section id="view-orders" class="hidden space-y-2.5">
-        <div class="flex flex-wrap gap-2">
-          <input id="ordSearch" data-i18n-ph="searchOrd" type="text" class="min-w-[160px] flex-1 rounded-lg px-3 py-1.5" />
-          <select id="ordFilter" class="rounded-lg px-2.5 py-1.5">
-            <option value="all">All</option>
-            <option value="pending">Pending</option>
-            <option value="completed">Completed</option>
-            <option value="refunded">Refunded</option>
-          </select>
-        </div>
-        <div id="ordRows" class="space-y-2"></div>
-      </section>
-
-      <!-- 3. WALLET & AUDIT VIEW -->
-      <section id="view-wallet" class="hidden grid grid-cols-1 gap-3 lg:grid-cols-12">
-        <div class="panel space-y-2.5 rounded-xl p-3 lg:col-span-5">
-          <h2 class="text-xs font-black" data-i18n="walletHdr">Manual Wallet Adjust (Draft)</h2>
-          <input id="wUid" data-i18n-ph="uidPh" type="text" class="w-full rounded-lg px-3 py-1.5" />
-          <input id="wDelta" data-i18n-ph="deltaPh" type="number" class="w-full rounded-lg px-3 py-1.5" />
-          <input id="wNote" data-i18n-ph="notePh" type="text" class="w-full rounded-lg px-3 py-1.5" />
-          <button id="wAddBtn" type="button" class="w-full rounded-lg bg-emerald-600 py-1.5 text-xs font-bold text-white" data-i18n="addAudit">Add Preview Audit</button>
-        </div>
-        <div class="panel space-y-2 rounded-xl p-3 lg:col-span-7">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-xs font-black" data-i18n="auditHdr">Audit Log (Draft)</h3>
-            <div class="flex gap-1.5">
-              <button id="exportJsonBtn" type="button" class="rounded border px-2 py-0.5 text-[10px]" style="border-color: var(--line);">Copy JSON</button>
-              <button id="exportCsvBtn" type="button" class="rounded border px-2 py-0.5 text-[10px]" style="border-color: var(--line);">Download CSV</button>
-            </div>
-          </div>
-          <div id="auditRows" class="max-h-96 space-y-1.5 overflow-y-auto text-[11px]"></div>
-        </div>
-      </section>
-
-      <!-- 4. CONNECTORS DRAFT VIEW -->
-      <section id="view-connectors" class="hidden grid grid-cols-1 gap-2.5 sm:grid-cols-2" id="connectorGrid"></section>
-    </main>
+  <!-- Slip Preview Modal -->
+  <div id="slipModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4">
+    <div class="app-card w-full max-w-md space-y-3 rounded-2xl p-4">
+      <div class="flex items-center justify-between">
+        <p id="slipTitle" class="text-xs font-black">Slip</p>
+        <button id="closeSlipBtn" type="button" class="rounded-lg bg-slate-700 px-2.5 py-1 text-xs font-bold text-white">×</button>
+      </div>
+      <img id="slipImg" src="" alt="slip" class="max-h-80 w-full rounded-xl bg-black/40 object-contain" />
+    </div>
   </div>
 
-  <div id="toast" class="fixed right-3 top-14 z-50 hidden rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white"></div>
+  <!-- Compact Bottom Dock -->
+  <nav class="fixed inset-x-0 bottom-2.5 z-30 px-3">
+    <div class="app-card mx-auto grid max-w-md grid-cols-3 gap-1 rounded-full p-1 backdrop-blur-md">
+      <button type="button" data-nav="topups" class="dock-btn dock-active rounded-full py-1.5 text-xs font-bold" data-i18n="navTopups">Top-Ups</button>
+      <button type="button" data-nav="orders" class="dock-btn rounded-full py-1.5 text-xs font-semibold" data-i18n="navOrders">Orders</button>
+      <button type="button" data-nav="wallet" class="dock-btn rounded-full py-1.5 text-xs font-semibold" data-i18n="navWallet">Wallet</button>
+    </div>
+  </nav>
+
+  <div id="toast" class="fixed right-3 top-14 z-50 hidden rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-bold text-white"></div>
 
   <script>
+    const SYNC_KEY = "sz_shared_v1";
+    const channel = "BroadcastChannel" in window ? new BroadcastChannel("safezone_sync") : null;
     const $ = (id) => document.getElementById(id);
 
     const I18N = {
       my: {
-        langBtn: "EN", resetBtn: "Reset", draftNote: "Draft UI သာဖြစ်သည် — API မချိတ်ရသေး",
-        navTopups: "Top-Ups", navOrders: "Orders", navWallet: "Wallet & Log", navConnectors: "Connectors",
-        kpiPendingTu: "စောင့်ဆိုင်း ငွေဖြည့်", kpiApprovedTu: "အတည်ပြု Ks", kpiPendingOrd: "စောင့်ဆိုင်း Order",
-        kpiFlagged: "စစ်ဆေးရန်", kpiAudits: "Audit Log",
-        searchTu: "UID / နာမည် / Ref ရှာရန်...", searchOrd: "Game / UID / Player ID ရှာရန်...",
-        selectedLbl: "ရွေးထား", bulkApprove: "Bulk Approve", bulkReject: "Bulk Reject",
-        inspectorHdr: "Slip စစ်ဆေးရန်", txRefPh: "Transaction Ref / နောက်ဆုံးဂဏန်း...", notePh: "Note / အကြောင်းရင်း...",
-        approve: "Approve", reject: "Reject", complete: "Complete", refund: "Refund",
-        deliveryPh: "Delivery Ref / Voucher...", walletHdr: "Wallet ချိန်ညှိရန် (Draft)", uidPh: "User UID",
-        deltaPh: "ပမာဏ (+ / -)", addAudit: "Audit ထည့်မည်", auditHdr: "Audit Log (Draft)",
-        toast: "Draft update ပြီးပါပြီ"
+        langBtn: "EN", hdrTitle: "SafeZone Admin 1", hdrSub: "ငွေဖြည့်၊ Order & Wallet",
+        kpiTopups: "စောင့်ဆိုင်း ငွေဖြည့်", kpiOrders: "စောင့်ဆိုင်း Order", kpiDone: "ပြီးစီး",
+        searchPh: "UID / နာမည် ရှာရန်...", walletHdr: "Wallet ချိန်ညှိရန်", uidPh: "User UID",
+        deltaPh: "ပမာဏ (+ / -)", notePh: "အကြောင်းရင်း", applyBtn: "အတည်ပြုမည်", logHdr: "မှတ်တမ်း",
+        navTopups: "Top-Ups", navOrders: "Orders", navWallet: "Wallet",
+        slipBtn: "Slip ကြည့်မည်", approve: "Approve", reject: "Reject", complete: "Complete", refund: "Refund",
+        reasonPh: "Note / အကြောင်းရင်း...", toast: "Sync ပြီးပါပြီ"
       },
       en: {
-        langBtn: "MY", resetBtn: "Reset", draftNote: "UI draft only — no live API calls",
-        navTopups: "Top-Ups", navOrders: "Orders", navWallet: "Wallet & Audit", navConnectors: "Connectors",
-        kpiPendingTu: "Pending Top-Ups", kpiApprovedTu: "Approved Ks", kpiPendingOrd: "Pending Orders",
-        kpiFlagged: "Flagged", kpiAudits: "Audit Logs",
-        searchTu: "Search UID / name / ref...", searchOrd: "Search game / UID / player...",
-        selectedLbl: "Selected", bulkApprove: "Bulk Approve", bulkReject: "Bulk Reject",
-        inspectorHdr: "Slip Inspector", txRefPh: "Transaction ref / last digits...", notePh: "Note / reason...",
-        approve: "Approve", reject: "Reject", complete: "Complete", refund: "Refund",
-        deliveryPh: "Delivery ref / voucher...", walletHdr: "Manual Wallet Adjust (Draft)", uidPh: "User UID",
-        deltaPh: "Amount (+ / -)", addAudit: "Add Preview Audit", auditHdr: "Audit Log (Draft)",
-        toast: "Updated in draft"
+        langBtn: "MY", hdrTitle: "SafeZone Admin 1", hdrSub: "Top-Ups, Orders & Wallet",
+        kpiTopups: "Pending Top-Ups", kpiOrders: "Pending Orders", kpiDone: "Completed",
+        searchPh: "Search UID / name...", walletHdr: "Manual Wallet Adjust", uidPh: "User UID",
+        deltaPh: "Amount (+ / -)", notePh: "Reason", applyBtn: "Apply Wallet", logHdr: "Activity Log",
+        navTopups: "Top-Ups", navOrders: "Orders", navWallet: "Wallet",
+        slipBtn: "View Slip", approve: "Approve", reject: "Reject", complete: "Complete", refund: "Refund",
+        reasonPh: "Note / reason...", toast: "Synced"
       }
     };
 
-    const INITIAL_STATE = () => ({
-      lang: "my",
-      selectedTuId: "t1",
-      selectedIds: new Set(),
-      zoom: 1,
-      rotate: 0,
+    const DEFAULT_DATA = {
+      users: {
+        "uid-001": { name: "TharGyi", wallet: 10000 },
+        "uid-002": { name: "AyeChan", wallet: 2000 },
+        "uid-003": { name: "KoMin", wallet: 0 }
+      },
       topups: [
-        { id: "t1", uid: "uid-001", name: "TharGyi", method: "KBZPay", amount: 15000, status: "pending", txRef: "", note: "", flag: true, slip: "https://placehold.co/600x420/1e1b4b/ffffff?text=KBZPay+15000" },
-        { id: "t2", uid: "uid-002", name: "AyeChan", method: "WavePay", amount: 5000, status: "pending", txRef: "", note: "", flag: false, slip: "https://placehold.co/600x420/312e81/ffffff?text=WavePay+5000" },
-        { id: "t3", uid: "uid-004", name: "MaHnin", method: "AYA Pay", amount: 25000, status: "approved", txRef: "AY-8812", note: "Verified", flag: false, slip: "https://placehold.co/600x420/065f46/ffffff?text=AYA+25000" }
+        { id: "t1", uid: "uid-001", name: "TharGyi", method: "KBZPay", amount: 15000, status: "pending", note: "", slip: "https://placehold.co/600x800/1e1b4b/ffffff?text=KBZPay+Slip" },
+        { id: "t2", uid: "uid-002", name: "AyeChan", method: "WavePay", amount: 5000, status: "pending", note: "", slip: "https://placehold.co/600x800/312e81/ffffff?text=WavePay+Slip" }
       ],
       orders: [
-        { id: "o1", uid: "uid-001", game: "MLBB", pkg: "257 Diamonds", playerRef: "12345678 (2201)", price: 12000, status: "pending", deliveryRef: "" },
-        { id: "o2", uid: "uid-003", game: "PUBG", pkg: "60 UC", playerRef: "519928311", price: 3500, status: "pending", deliveryRef: "" }
+        { id: "o1", uid: "uid-001", game: "MLBB", pkg: "257 Diamonds", price: 12000, status: "pending" },
+        { id: "o2", uid: "uid-003", game: "PUBG", pkg: "60 UC", price: 3500, status: "pending" }
       ],
-      audits: [{ time: "draft", action: "init", detail: "Admin 1 full draft shell loaded" }],
-      connectors: [
-        { key: "firebase", name: "Firebase RTDB", enabled: false, endpoint: "https://topup-safezone1-default-rtdb.asia-southeast1.firebasedatabase.app", note: "topups, orders, users" },
-        { key: "telegram", name: "Telegram Bot", enabled: false, endpoint: "bot_token / chat_id", note: "alert & approval ping" },
-        { key: "sheets", name: "Google Sheets", enabled: false, endpoint: "apps_script_webhook_url", note: "ledger & daily export" },
-        { key: "drive", name: "Google Drive", enabled: false, endpoint: "slip_folder_id", note: "slip archive" },
-        { key: "supabase", name: "Supabase", enabled: false, endpoint: "https://xxxx.supabase.co", note: "audit_logs & backup" }
-      ]
-    });
+      logs: ["Admin 1 ready"]
+    };
 
-    let state = INITIAL_STATE();
-    const t = (k) => I18N[state.lang][k] ?? k;
+    function loadShared() {
+      try {
+        const raw = localStorage.getItem(SYNC_KEY);
+        if (raw) return { ...DEFAULT_DATA, ...JSON.parse(raw) };
+      } catch (_) {}
+      const copy = structuredClone(DEFAULT_DATA);
+      localStorage.setItem(SYNC_KEY, JSON.stringify(copy));
+      return copy;
+    }
+
+    let shared = loadShared();
+    let lang = localStorage.getItem("sz_a1_lang") === "en" ? "en" : "my";
+    const t = (k) => I18N[lang][k] ?? k;
+
+    function saveAndSync(msg) {
+      localStorage.setItem(SYNC_KEY, JSON.stringify(shared));
+      channel?.postMessage({ type: "state_updated", source: "admin1" });
+      renderAll();
+      if (msg) toast(msg);
+    }
 
     function toast(msg) {
       const el = $("toast"); el.textContent = msg; el.classList.remove("hidden");
@@ -297,179 +223,121 @@
     }
 
     function applyLang() {
+      localStorage.setItem("sz_a1_lang", lang);
       $("langBtn").textContent = t("langBtn");
       document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
       document.querySelectorAll("[data-i18n-ph]").forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
       renderAll();
     }
 
-    function renderConnectors() {
-      const activeCount = state.connectors.filter((c) => c.enabled).length;
-      $("railConnectorStatus").innerHTML = `<p class="font-bold">${t("navConnectors")}: ${activeCount}/${state.connectors.length} draft</p><p>${state.connectors.map((c) => `${c.key}:${c.enabled ? "ON" : "OFF"}`).join(" · ")}</p>`;
-
-      $("view-connectors").innerHTML = state.connectors.map((c, idx) => `
-        <div class="panel space-y-2 rounded-xl p-3">
-          <div class="flex items-center justify-between">
-            <p class="text-xs font-black">${c.name}</p>
-            <button type="button" data-c-toggle="${idx}" class="rounded-full px-2.5 py-0.5 text-[10px] font-bold text-white ${c.enabled ? "bg-emerald-600" : "bg-slate-600"}">${c.enabled ? "DRAFT ON" : "OFF"}</button>
-          </div>
-          <p class="text-[10px]" style="color: var(--muted);">${c.note}</p>
-          <input data-c-ep="${idx}" type="text" value="${c.endpoint}" class="w-full rounded-lg px-2.5 py-1.5 font-mono text-[11px]" />
-        </div>
-      `).join("");
-
-      $("view-connectors").querySelectorAll("[data-c-toggle]").forEach((b) => b.addEventListener("click", () => {
-        const i = Number(b.dataset.cToggle);
-        state.connectors[i].enabled = !state.connectors[i].enabled;
-        renderConnectors(); toast(t("toast"));
-      }));
-      $("view-connectors").querySelectorAll("[data-c-ep]").forEach((inp) => inp.addEventListener("change", () => {
-        state.connectors[Number(inp.dataset.cEp)].endpoint = inp.value.trim();
-      }));
-    }
-
-    function renderInspector() {
-      const item = state.topups.find((x) => x.id === state.selectedTuId) || state.topups[0];
-      if (!item) return;
-      const img = $("inspImg");
-      img.src = item.slip;
-      img.style.transform = `scale(${state.zoom}) rotate(${state.rotate}deg)`;
-      $("zoomBtn").textContent = `${Math.round(state.zoom * 100)}%`;
-      $("inspMeta").textContent = `${item.uid} • ${item.method} • ${item.amount.toLocaleString()} Ks • ${item.status}`;
-      $("inspTxRef").value = item.txRef || "";
-      $("inspNote").value = item.note || "";
-    }
-
     function renderAll() {
-      const approvedKs = state.topups.filter((x) => x.status === "approved").reduce((s, x) => s + x.amount, 0);
-      $("kpiTu").textContent = String(state.topups.filter((x) => x.status === "pending").length);
-      $("kpiApprovedKs").textContent = approvedKs.toLocaleString();
-      $("kpiOrd").textContent = String(state.orders.filter((x) => x.status === "pending").length);
-      $("kpiFlag").textContent = String(state.topups.filter((x) => x.flag).length);
-      $("kpiAud").textContent = String(state.audits.length);
-      $("selectedCount").textContent = String(state.selectedIds.size);
+      $("kpiTopups").textContent = String(shared.topups.filter((x) => x.status === "pending").length);
+      $("kpiOrders").textContent = String(shared.orders.filter((x) => x.status === "pending").length);
+      $("kpiDone").textContent = String(shared.orders.filter((x) => x.status === "completed").length);
 
       const q = ($("tuSearch").value || "").trim().toLowerCase();
       const f = $("tuFilter").value;
-      const mf = $("tuMethodFilter").value;
-      const rows = state.topups.filter((x) =>
-        (f === "all" || x.status === f) &&
-        (mf === "all" || x.method === mf) &&
-        (!q || x.uid.toLowerCase().includes(q) || x.name.toLowerCase().includes(q) || (x.txRef || "").toLowerCase().includes(q))
-      );
+      const tuList = shared.topups.filter((x) => (f === "all" || x.status === f) && (!q || x.uid.toLowerCase().includes(q) || x.name.toLowerCase().includes(q)));
 
-      $("tuRows").innerHTML = rows.map((x) => `
-        <div class="panel flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 ${x.id === state.selectedTuId ? "ring-1 ring-indigo-500" : ""}">
-          <div class="flex min-w-0 items-center gap-2.5">
-            <input type="checkbox" data-tu-chk="${x.id}" ${state.selectedIds.has(x.id) ? "checked" : ""} />
-            <button type="button" data-tu-pick="${x.id}" class="min-w-0 text-left">
-              <p class="truncate text-xs font-bold">${x.name} ${x.flag ? '<span class="text-rose-400">!</span>' : ""}</p>
-              <p class="truncate text-[10px]" style="color: var(--muted);">${x.uid} • ${x.method}${x.txRef ? ` • ${x.txRef}` : ""}</p>
-            </button>
+      $("topupList").innerHTML = tuList.map((x) => `
+        <div class="app-card space-y-2 rounded-2xl p-3">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-bold">${x.name} • <span class="text-emerald-400">${Number(x.amount).toLocaleString()} Ks</span></p>
+            <span class="rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] font-bold uppercase text-amber-300">${x.status}</span>
           </div>
-          <div class="shrink-0 text-right">
-            <p class="text-xs font-black text-emerald-400">${x.amount.toLocaleString()} Ks</p>
-            <p class="text-[10px] uppercase text-amber-300">${x.status}</p>
-          </div>
-        </div>
-      `).join("");
-
-      $("tuRows").querySelectorAll("[data-tu-pick]").forEach((b) => b.addEventListener("click", () => {
-        state.selectedTuId = b.dataset.tuPick; state.zoom = 1; state.rotate = 0; renderAll();
-      }));
-      $("tuRows").querySelectorAll("[data-tu-chk]").forEach((c) => c.addEventListener("change", () => {
-        if (c.checked) state.selectedIds.add(c.dataset.tuChk); else state.selectedIds.delete(c.dataset.tuChk);
-        $("selectedCount").textContent = String(state.selectedIds.size);
-      }));
-
-      const oq = ($("ordSearch").value || "").trim().toLowerCase();
-      const of = $("ordFilter").value;
-      const ordList = state.orders.filter((o) => (of === "all" || o.status === of) && (!oq || o.game.toLowerCase().includes(oq) || o.uid.toLowerCase().includes(oq) || o.playerRef.toLowerCase().includes(oq)));
-      $("ordRows").innerHTML = ordList.map((o) => `
-        <div class="panel space-y-2 rounded-xl px-3 py-2.5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <p class="text-xs font-bold">${o.game} — ${o.pkg} <span class="text-indigo-400">(${o.price.toLocaleString()} Ks)</span></p>
-              <p class="text-[10px]" style="color: var(--muted);">${o.uid} • Ref: ${o.playerRef} • ${o.status}</p>
+          <p class="text-[11px]" style="color: var(--text-sub);">${x.method} • ${x.uid} • Wallet: ${(shared.users[x.uid]?.wallet ?? 0).toLocaleString()} Ks</p>
+          <button type="button" data-slip="${x.id}" class="rounded-lg bg-indigo-500/20 px-2.5 py-1 text-[10px] font-bold text-indigo-300">${t("slipBtn")}</button>
+          ${x.status === "pending" ? `
+            <input data-tu-note="${x.id}" type="text" value="${x.note || ""}" placeholder="${t("reasonPh")}" class="w-full rounded-lg px-2.5 py-1.5 text-xs" />
+            <div class="flex gap-1.5">
+              <button type="button" data-tu="${x.id}" data-st="approved" class="rounded-lg bg-emerald-600 px-3 py-1 text-[10px] font-bold text-white">${t("approve")}</button>
+              <button type="button" data-tu="${x.id}" data-st="rejected" class="rounded-lg bg-rose-600 px-3 py-1 text-[10px] font-bold text-white">${t("reject")}</button>
             </div>
-            ${o.status === "pending" ? `
-              <div class="flex gap-1.5">
-                <button type="button" data-o="${o.id}" data-st="completed" class="rounded-lg bg-emerald-600 px-3 py-1 text-[10px] font-bold text-white">${t("complete")}</button>
-                <button type="button" data-o="${o.id}" data-st="refunded" class="rounded-lg bg-rose-600 px-3 py-1 text-[10px] font-bold text-white">${t("refund")}</button>
-              </div>
-            ` : ""}
-          </div>
-          <input data-o-ref="${o.id}" type="text" value="${o.deliveryRef || ""}" placeholder="${t("deliveryPh")}" class="w-full rounded-lg px-2.5 py-1 text-xs" />
+          ` : (x.note ? `<p class="text-[11px] text-rose-300">Note: ${x.note}</p>` : "")}
         </div>
       `).join("");
 
-      $("ordRows").querySelectorAll("[data-o]").forEach((b) => b.addEventListener("click", () => {
-        const ord = state.orders.find((y) => y.id === b.dataset.o);
-        if (!ord || ord.status !== "pending") return;
-        ord.deliveryRef = (document.querySelector(`[data-o-ref="${ord.id}"]`)?.value || "").trim();
-        ord.status = b.dataset.st;
-        state.audits.unshift({ time: "draft", action: `order_${ord.status}`, detail: `${ord.id} (${ord.uid}) ${ord.deliveryRef ? `ref:${ord.deliveryRef}` : ""}` });
-        renderAll(); toast(t("toast"));
+      $("topupList").querySelectorAll("[data-slip]").forEach((b) => b.addEventListener("click", () => {
+        const item = shared.topups.find((y) => y.id === b.dataset.slip);
+        if (!item) return;
+        $("slipTitle").textContent = `${item.name} — ${item.method}`;
+        $("slipImg").src = item.slip;
+        $("slipModal").classList.remove("hidden"); $("slipModal").classList.add("flex");
       }));
 
-      $("auditRows").innerHTML = state.audits.map((a) => `
-        <div class="rounded-lg px-2.5 py-1.5" style="background: var(--field);">
-          <span class="font-bold text-indigo-300">${a.action}</span>: ${a.detail}
+      $("topupList").querySelectorAll("[data-tu]").forEach((b) => b.addEventListener("click", () => {
+        const item = shared.topups.find((y) => y.id === b.dataset.tu);
+        if (!item || item.status !== "pending") return;
+        const note = (document.querySelector(`[data-tu-note="${item.id}"]`)?.value || "").trim();
+        const next = b.dataset.st;
+        item.status = next;
+        item.note = note;
+        if (next === "approved") {
+          shared.users[item.uid] = shared.users[item.uid] || { name: item.name, wallet: 0 };
+          shared.users[item.uid].wallet = Number(shared.users[item.uid].wallet || 0) + Number(item.amount || 0);
+        }
+        shared.logs.unshift(`Top-up ${item.id} (${item.uid}) -> ${next}${note ? ` (${note})` : ""}`);
+        saveAndSync(t("toast"));
+      }));
+
+      $("orderList").innerHTML = shared.orders.map((o) => `
+        <div class="app-card flex flex-wrap items-center justify-between gap-2 rounded-2xl p-3">
+          <div>
+            <p class="text-xs font-bold">${o.game} — ${o.pkg} <span class="text-indigo-400">(${Number(o.price).toLocaleString()} Ks)</span></p>
+            <p class="text-[10px]" style="color: var(--text-sub);">${o.uid} • ${o.status}</p>
+          </div>
+          ${o.status === "pending" ? `
+            <div class="flex gap-1.5">
+              <button type="button" data-o="${o.id}" data-st="completed" class="rounded-lg bg-emerald-600 px-3 py-1 text-[10px] font-bold text-white">${t("complete")}</button>
+              <button type="button" data-o="${o.id}" data-st="refunded" class="rounded-lg bg-rose-600 px-3 py-1 text-[10px] font-bold text-white">${t("refund")}</button>
+            </div>
+          ` : ""}
         </div>
       `).join("");
 
-      renderInspector();
-      renderConnectors();
+      $("orderList").querySelectorAll("[data-o]").forEach((b) => b.addEventListener("click", () => {
+        const ord = shared.orders.find((y) => y.id === b.dataset.o);
+        if (!ord || ord.status !== "pending") return;
+        const next = b.dataset.st;
+        ord.status = next;
+        if (next === "refunded") {
+          shared.users[ord.uid] = shared.users[ord.uid] || { name: ord.uid, wallet: 0 };
+          shared.users[ord.uid].wallet = Number(shared.users[ord.uid].wallet || 0) + Number(ord.price || 0);
+        }
+        shared.logs.unshift(`Order ${ord.id} (${ord.uid}) -> ${next}`);
+        saveAndSync(t("toast"));
+      }));
+
+      $("logList").innerHTML = shared.logs.map((l) => `<p class="rounded-lg px-2.5 py-1.5" style="background: var(--input-bg);">${l}</p>`).join("");
     }
 
-    function setTuStatus(id, next) {
-      const item = state.topups.find((x) => x.id === id);
-      if (!item || item.status !== "pending") return;
-      if (id === state.selectedTuId) {
-        item.txRef = ($("inspTxRef").value || "").trim();
-        item.note = ($("inspNote").value || "").trim();
-      }
-      item.status = next;
-      state.audits.unshift({ time: "draft", action: `topup_${next}`, detail: `${item.uid} ${item.amount} ${item.txRef ? `[${item.txRef}]` : ""} ${item.note ? `(${item.note})` : ""}` });
-    }
-
-    document.querySelectorAll(".nav-btn").forEach((b) => b.addEventListener("click", () => {
+    document.querySelectorAll(".dock-btn").forEach((b) => b.addEventListener("click", () => {
       const nav = b.dataset.nav;
-      document.querySelectorAll(".nav-btn").forEach((x) => x.classList.toggle("nav-on", x.dataset.nav === nav));
-      ["topups", "orders", "wallet", "connectors"].forEach((v) => $(`view-${v}`).classList.toggle("hidden", v !== nav));
-      $("activeSectionLabel").textContent = t(nav === "topups" ? "navTopups" : nav === "orders" ? "navOrders" : nav === "wallet" ? "navWallet" : "navConnectors");
+      document.querySelectorAll(".dock-btn").forEach((x) => x.classList.toggle("dock-active", x.dataset.nav === nav));
+      ["topups", "orders", "wallet"].forEach((v) => $(`view-${v}`).classList.toggle("hidden", v !== nav));
     }));
 
-    $("inspApprove").addEventListener("click", () => { setTuStatus(state.selectedTuId, "approved"); renderAll(); toast(t("toast")); });
-    $("inspReject").addEventListener("click", () => { setTuStatus(state.selectedTuId, "rejected"); renderAll(); toast(t("toast")); });
-    $("bulkApproveBtn").addEventListener("click", () => { state.selectedIds.forEach((id) => setTuStatus(id, "approved")); state.selectedIds.clear(); renderAll(); toast(t("toast")); });
-    $("bulkRejectBtn").addEventListener("click", () => { state.selectedIds.forEach((id) => setTuStatus(id, "rejected")); state.selectedIds.clear(); renderAll(); toast(t("toast")); });
-    $("selectAllTu").addEventListener("change", (e) => {
-      state.selectedIds.clear();
-      if (e.target.checked) state.topups.filter((x) => x.status === "pending").forEach((x) => state.selectedIds.add(x.id));
-      renderAll();
-    });
-    $("zoomBtn").addEventListener("click", () => { state.zoom = state.zoom >= 2 ? 1 : Number((state.zoom + 0.5).toFixed(1)); renderInspector(); });
-    $("rotateBtn").addEventListener("click", () => { state.rotate = (state.rotate + 90) % 360; renderInspector(); });
-    $("copyUidBtn").addEventListener("click", () => { const it = state.topups.find((x) => x.id === state.selectedTuId); if (it && navigator.clipboard) navigator.clipboard.writeText(it.uid).catch(() => {}); toast("UID copied"); });
-    $("copyAmtBtn").addEventListener("click", () => { const it = state.topups.find((x) => x.id === state.selectedTuId); if (it && navigator.clipboard) navigator.clipboard.writeText(String(it.amount)).catch(() => {}); toast("Amount copied"); });
-    $("wAddBtn").addEventListener("click", () => {
-      const uid = $("wUid").value.trim(), delta = $("wDelta").value.trim(), note = $("wNote").value.trim();
+    $("closeSlipBtn").addEventListener("click", () => { $("slipModal").classList.add("hidden"); $("slipModal").classList.remove("flex"); });
+    $("wApplyBtn").addEventListener("click", () => {
+      const uid = $("wUid").value.trim(), delta = Number($("wDelta").value || 0), note = $("wNote").value.trim();
       if (!uid || !delta) return;
-      state.audits.unshift({ time: "draft", action: "wallet_adjust", detail: `${uid} ${delta} (${note || "draft"})` });
-      $("wUid").value = ""; $("wDelta").value = ""; $("wNote").value = ""; renderAll(); toast(t("toast"));
+      shared.users[uid] = shared.users[uid] || { name: uid, wallet: 0 };
+      shared.users[uid].wallet = Number(shared.users[uid].wallet || 0) + delta;
+      shared.logs.unshift(`Wallet ${uid}: ${delta >= 0 ? "+" : ""}${delta} (${note || "manual"})`);
+      $("wUid").value = ""; $("wDelta").value = ""; $("wNote").value = "";
+      saveAndSync(t("toast"));
     });
-    $("exportJsonBtn").addEventListener("click", () => { if (navigator.clipboard) navigator.clipboard.writeText(JSON.stringify(state.audits, null, 2)).catch(() => {}); toast("JSON copied"); });
-    $("exportCsvBtn").addEventListener("click", () => {
-      const csv = ["action,detail", ...state.audits.map((a) => `"${a.action}","${String(a.detail).replace(/"/g, '""')}"`)].join("\n");
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a"); a.href = url; a.download = "admin1-audit-draft.csv"; a.click(); URL.revokeObjectURL(url);
+    $("themeBtn").addEventListener("click", () => {
+      const isLight = document.documentElement.classList.toggle("light");
+      $("themeIcon").setAttribute("data-lucide", isLight ? "moon" : "sun");
+      lucide.createIcons();
     });
-    $("resetDraftBtn").addEventListener("click", () => { const lang = state.lang; state = INITIAL_STATE(); state.lang = lang; applyLang(); toast("Reset"); });
-    $("themeBtn").addEventListener("click", () => { const isLight = document.documentElement.classList.toggle("light"); $("themeIcon").setAttribute("data-lucide", isLight ? "moon" : "sun"); lucide.createIcons(); });
-    $("langBtn").addEventListener("click", () => { state.lang = state.lang === "my" ? "en" : "my"; applyLang(); });
-    ["tuSearch", "tuFilter", "tuMethodFilter", "ordSearch", "ordFilter"].forEach((id) => $(id).addEventListener("input", renderAll));
+    $("langBtn").addEventListener("click", () => { lang = lang === "my" ? "en" : "my"; applyLang(); });
+    $("tuSearch").addEventListener("input", renderAll);
+    $("tuFilter").addEventListener("change", renderAll);
+
+    window.addEventListener("storage", (e) => { if (e.key === SYNC_KEY) { shared = loadShared(); renderAll(); } });
+    if (channel) channel.onmessage = () => { shared = loadShared(); renderAll(); };
 
     applyLang();
     lucide.createIcons();
