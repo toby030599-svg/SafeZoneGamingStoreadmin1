@@ -39,7 +39,7 @@
       background: var(--card-bg);
       border: 1px solid var(--card-border);
       box-shadow: 0 10px 24px -18px rgba(79, 70, 229, 0.35);
-      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, opacity 0.25s ease;
     }
     .app-card:hover {
       border-color: rgba(129, 140, 248, 0.52);
@@ -73,9 +73,7 @@
       background-position: right 0.6rem center !important;
       cursor: pointer;
     }
-    input:hover, select:hover {
-      border-color: rgba(129, 140, 248, 0.6) !important;
-    }
+    input:hover, select:hover { border-color: rgba(129, 140, 248, 0.6) !important; }
     input:focus, select:focus {
       outline: none !important;
       border-color: #818cf8 !important;
@@ -85,12 +83,8 @@
       transition: transform 0.14s ease, filter 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
       cursor: pointer;
     }
-    button:hover {
-      filter: brightness(1.1);
-    }
-    button:active {
-      transform: scale(0.97);
-    }
+    button:hover { filter: brightness(1.1); }
+    button:active { transform: scale(0.97); }
     .hover-pill:hover {
       border-color: rgba(129, 140, 248, 0.55) !important;
       background: rgba(99, 102, 241, 0.16) !important;
@@ -125,7 +119,7 @@
       <div class="flex shrink-0 items-center gap-1.5">
         <button id="notiBtn" type="button" class="app-card hover-pill relative flex h-7 items-center gap-1 rounded-full px-2.5 text-[10px] font-bold" aria-label="Notifications">
           <i data-lucide="bell" class="h-3.5 w-3.5"></i>
-          <span id="notiBadge" class="rounded-full bg-rose-600 px-1.5 text-[9px] font-black text-white">0</span>
+          <span id="notiBadge" class="hidden rounded-full bg-rose-600 px-1.5 text-[9px] font-black text-white">0</span>
         </button>
         <button id="langBtn" type="button" class="app-card hover-pill rounded-full px-2.5 py-1 text-[10px] font-black whitespace-nowrap">EN</button>
         <button id="themeBtn" type="button" class="app-card hover-pill flex h-7 w-7 items-center justify-center rounded-full" aria-label="Theme">
@@ -161,7 +155,7 @@
       </div>
     </section>
 
-    <!-- 1. ORDERS (Pending / Approved / Rejected) -->
+    <!-- 1. ORDERS -->
     <section id="view-orders" class="space-y-2.5">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap gap-1.5">
@@ -188,7 +182,7 @@
       <div id="orderList" class="grid grid-cols-1 gap-2.5 sm:grid-cols-2"></div>
     </section>
 
-    <!-- 2. TOP-UPS (Pending / Approved / Rejected) -->
+    <!-- 2. TOP-UPS -->
     <section id="view-topups" class="hidden space-y-2.5">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap gap-1.5">
@@ -225,11 +219,14 @@
       </div>
     </section>
 
-    <!-- 4. NOTIFICATIONS CENTER -->
+    <!-- 4. NOTIFICATIONS CENTER (Auto-read & Auto-dismiss) -->
     <section id="view-noti" class="hidden space-y-2.5">
-      <div class="flex items-center justify-between">
-        <h2 data-i18n="notiHdr" class="text-xs font-black sm:text-sm">Notifications</h2>
-        <button id="clearNotiBtn" type="button" class="app-card hover-pill rounded-full px-3 py-1 text-[10px] font-bold" data-i18n="markRead">Mark All Read</button>
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h2 data-i18n="notiHdr" class="text-xs font-black sm:text-sm">Notifications</h2>
+          <p data-i18n="notiAutoHint" class="text-[10px]" style="color: var(--text-sub);">ဖတ်ပြီးတာနဲ့ အလိုအလျောက် ပျောက်သွားပါမည်</p>
+        </div>
+        <button id="clearNotiBtn" type="button" class="app-card hover-pill rounded-full px-3 py-1 text-[10px] font-bold" data-i18n="clearNow">Clear Now</button>
       </div>
       <div id="notiList" class="space-y-2"></div>
     </section>
@@ -243,6 +240,19 @@
         <button id="closeSlipBtn" type="button" class="rounded-lg bg-slate-700 px-2.5 py-1 text-xs font-bold text-white">×</button>
       </div>
       <img id="slipImg" src="" alt="slip" class="max-h-80 w-full rounded-xl bg-black/40 object-contain" />
+    </div>
+  </div>
+
+  <!-- Readable Noti Detail Modal (Auto-dismiss on close) -->
+  <div id="notiModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4">
+    <div class="app-card w-full max-w-md space-y-3 rounded-2xl p-4">
+      <div class="flex items-center justify-between">
+        <span id="notiModalKind" class="rounded-full bg-indigo-600 px-2.5 py-0.5 text-[10px] font-bold uppercase text-white">INFO</span>
+        <span id="notiModalTime" class="text-[10px]" style="color: var(--text-sub);"></span>
+      </div>
+      <h3 id="notiModalTitle" class="text-sm font-black"></h3>
+      <p id="notiModalBody" class="rounded-xl p-3 text-xs leading-relaxed" style="background: var(--input-bg);"></p>
+      <button id="closeNotiModalBtn" type="button" class="w-full rounded-xl bg-indigo-600 py-2 text-xs font-bold text-white" data-i18n="doneRead">ဖတ်ပြီး ပိတ်မည်</button>
     </div>
   </div>
 
@@ -272,7 +282,8 @@
         searchOrd: "Game / UID ရှာရန်...", searchTu: "UID / နာမည် ရှာရန်...",
         pnlHdr: "Game အလိုက် အရှုံးအမြတ် စာရင်း", walletHdr: "Wallet ချိန်ညှိရန်",
         uidPh: "User UID", deltaPh: "ပမာဏ (+ / -)", notePh: "အကြောင်းရင်း", applyBtn: "အတည်ပြုမည်",
-        notiHdr: "အသိပေးချက်များ (Notifications)", markRead: "ဖတ်ပြီးအဖြစ်မှတ်မည်",
+        notiHdr: "အသိပေးချက်များ (Notifications)", notiAutoHint: "ဖတ်ပြီးတာနဲ့ အလိုအလျောက် ပျောက်သွားပါမည်",
+        clearNow: "အကုန်ရှင်းမည်", doneRead: "ဖတ်ပြီး ပိတ်မည်",
         navOrders: "Orders", navTopups: "Top-Ups", navWallet: "Profit & Wallet", navNoti: "Alerts",
         slipBtn: "Slip ကြည့်မည်", approve: "Approve", reject: "Reject",
         reasonPh: "Note / Reject အကြောင်းရင်း...", toast: "Sync ပြီးပါပြီ",
@@ -286,7 +297,8 @@
         searchOrd: "Search game / UID...", searchTu: "Search UID / name...",
         pnlHdr: "Profit & Loss by Game", walletHdr: "Manual Wallet Adjust",
         uidPh: "User UID", deltaPh: "Amount (+ / -)", notePh: "Reason", applyBtn: "Apply Wallet",
-        notiHdr: "Notifications", markRead: "Mark All Read",
+        notiHdr: "Notifications", notiAutoHint: "Auto-dismisses after viewing",
+        clearNow: "Clear Now", doneRead: "Mark Read & Close",
         navOrders: "Orders", navTopups: "Top-Ups", navWallet: "Profit & Wallet", navNoti: "Alerts",
         slipBtn: "View Slip", approve: "Approve", reject: "Reject",
         reasonPh: "Note / reject reason...", toast: "Synced",
@@ -310,7 +322,7 @@
         { id: "o3", uid: "uid-002", game: "FF", pkg: "100 Diamonds", price: 5000, cost: 4100, status: "approved", note: "Delivered" }
       ],
       notifications: [
-        { id: "n1", text: "Order o1 (MLBB) စောင့်ဆိုင်းနေပါသည်", unread: true, kind: "pending" }
+        { id: "n1", title: "Pending Order", text: "Order o1 (MLBB) စောင့်ဆိုင်းနေပါသည်", kind: "pending", time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) }
       ]
     };
 
@@ -336,11 +348,20 @@
     let lang = localStorage.getItem("sz_a1_lang") === "en" ? "en" : "my";
     let ordTab = "pending";
     let tuTab = "pending";
+    let activeNotiId = null;
+    let notiAutoTimer = null;
+    let notiPaused = false;
     const t = (k) => I18N[lang][k] ?? k;
 
-    function pushNoti(text, kind = "info") {
-      shared.notifications.unshift({ id: String(Date.now() + Math.random()), text, unread: true, kind });
-      shared.notifications = shared.notifications.slice(0, 40);
+    function pushNoti(title, text, kind = "info") {
+      shared.notifications.unshift({
+        id: String(Date.now() + Math.random()),
+        title,
+        text,
+        kind,
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      });
+      shared.notifications = shared.notifications.slice(0, 30);
     }
 
     function saveAndSync(msg) {
@@ -352,7 +373,7 @@
 
     function toast(msg) {
       const el = $("toast"); el.textContent = msg; el.classList.remove("hidden");
-      clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.add("hidden"), 1800);
+      clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.add("hidden"), 2200);
     }
 
     function applyLang() {
@@ -375,6 +396,36 @@
       return "bg-amber-500/20 text-amber-300";
     }
 
+    function scheduleNotiAutoDismiss() {
+      clearTimeout(notiAutoTimer);
+      if (!shared.notifications.length || notiPaused) return;
+      notiAutoTimer = setTimeout(() => {
+        if ($("view-noti").classList.contains("hidden") || notiPaused) return;
+        shared.notifications = [];
+        saveAndSync();
+      }, 2200);
+    }
+
+    function openNotiReader(n) {
+      activeNotiId = n.id;
+      $("notiModalKind").textContent = n.kind || "INFO";
+      $("notiModalTime").textContent = n.time || "";
+      $("notiModalTitle").textContent = n.title || "Notification";
+      $("notiModalBody").textContent = n.text || "";
+      $("notiModal").classList.remove("hidden");
+      $("notiModal").classList.add("flex");
+    }
+
+    function closeNotiReaderAndDismiss() {
+      if (activeNotiId) {
+        shared.notifications = shared.notifications.filter((x) => x.id !== activeNotiId);
+        activeNotiId = null;
+        saveAndSync();
+      }
+      $("notiModal").classList.add("hidden");
+      $("notiModal").classList.remove("flex");
+    }
+
     function renderAll() {
       const approvedOrders = shared.orders.filter((o) => o.status === "approved" || o.status === "completed");
       const revenue = approvedOrders.reduce((s, o) => s + Number(o.price || 0), 0);
@@ -388,27 +439,19 @@
       $("kpiPendingOrd").textContent = String(shared.orders.filter((o) => o.status === "pending").length);
       $("kpiPendingTu").textContent = String(shared.topups.filter((x) => x.status === "pending").length);
 
-      const unreadCount = shared.notifications.filter((n) => n.unread).length;
-      $("notiBadge").textContent = String(unreadCount);
-      $("notiBadge").classList.toggle("hidden", unreadCount === 0);
+      const notiCount = shared.notifications.length;
+      $("notiBadge").textContent = String(notiCount);
+      $("notiBadge").classList.toggle("hidden", notiCount === 0);
 
-      // Order subtab counts
-      const oPend = shared.orders.filter((o) => o.status === "pending").length;
-      const oApp = shared.orders.filter((o) => o.status === "approved" || o.status === "completed").length;
-      const oRej = shared.orders.filter((o) => o.status === "rejected" || o.status === "refunded").length;
-      $("cntOrdPending").textContent = String(oPend);
-      $("cntOrdApproved").textContent = String(oApp);
-      $("cntOrdRejected").textContent = String(oRej);
+      $("cntOrdPending").textContent = String(shared.orders.filter((o) => o.status === "pending").length);
+      $("cntOrdApproved").textContent = String(shared.orders.filter((o) => o.status === "approved" || o.status === "completed").length);
+      $("cntOrdRejected").textContent = String(shared.orders.filter((o) => o.status === "rejected" || o.status === "refunded").length);
 
-      // Topup subtab counts
-      const tPend = shared.topups.filter((x) => x.status === "pending").length;
-      const tApp = shared.topups.filter((x) => x.status === "approved").length;
-      const tRej = shared.topups.filter((x) => x.status === "rejected").length;
-      $("cntTuPending").textContent = String(tPend);
-      $("cntTuApproved").textContent = String(tApp);
-      $("cntTuRejected").textContent = String(tRej);
+      $("cntTuPending").textContent = String(shared.topups.filter((x) => x.status === "pending").length);
+      $("cntTuApproved").textContent = String(shared.topups.filter((x) => x.status === "approved").length);
+      $("cntTuRejected").textContent = String(shared.topups.filter((x) => x.status === "rejected").length);
 
-      // Orders list
+      // Orders
       const oq = ($("ordSearch").value || "").trim().toLowerCase();
       const og = $("ordGameFilter").value;
       const ordFiltered = shared.orders.filter((o) => {
@@ -453,19 +496,18 @@
         if (!ord || ord.status !== "pending") return;
         const note = (document.querySelector(`[data-o-note="${ord.id}"]`)?.value || "").trim();
         const next = btn.dataset.st;
-        ord.status = next;
-        ord.note = note;
+        ord.status = next; ord.note = note;
         if (next === "rejected") {
           shared.users[ord.uid] = shared.users[ord.uid] || { name: ord.uid, wallet: 0 };
           shared.users[ord.uid].wallet = Number(shared.users[ord.uid].wallet || 0) + Number(ord.price || 0);
-          pushNoti(`Order ${ord.id} (${ord.game}) REJECTED & refunded ${Number(ord.price).toLocaleString()} Ks`, "rejected");
+          pushNoti("Order Rejected", `Order ${ord.id} (${ord.game}) REJECTED & refunded ${Number(ord.price).toLocaleString()} Ks`, "rejected");
         } else {
-          pushNoti(`Order ${ord.id} (${ord.game}) APPROVED`, "approved");
+          pushNoti("Order Approved", `Order ${ord.id} (${ord.game}) APPROVED`, "approved");
         }
         saveAndSync(t("toast"));
       }));
 
-      // Top-ups list
+      // Top-ups
       const tq = ($("tuSearch").value || "").trim().toLowerCase();
       const tuFiltered = shared.topups.filter((x) => x.status === tuTab && (!tq || x.uid.toLowerCase().includes(tq) || x.name.toLowerCase().includes(tq)));
 
@@ -500,19 +542,18 @@
         if (!item || item.status !== "pending") return;
         const note = (document.querySelector(`[data-tu-note="${item.id}"]`)?.value || "").trim();
         const next = b.dataset.st;
-        item.status = next;
-        item.note = note;
+        item.status = next; item.note = note;
         if (next === "approved") {
           shared.users[item.uid] = shared.users[item.uid] || { name: item.name, wallet: 0 };
           shared.users[item.uid].wallet = Number(shared.users[item.uid].wallet || 0) + Number(item.amount || 0);
-          pushNoti(`Top-up ${item.id} (${item.name}) APPROVED +${Number(item.amount).toLocaleString()} Ks`, "approved");
+          pushNoti("Top-Up Approved", `${item.name} (${item.uid}) +${Number(item.amount).toLocaleString()} Ks`, "approved");
         } else {
-          pushNoti(`Top-up ${item.id} (${item.name}) REJECTED`, "rejected");
+          pushNoti("Top-Up Rejected", `${item.name} (${item.uid}) REJECTED`, "rejected");
         }
         saveAndSync(t("toast"));
       }));
 
-      // P&L by game
+      // P&L
       const games = ["MLBB", "PUBG", "FF"];
       $("pnlRows").innerHTML = games.map((g) => {
         const list = approvedOrders.filter((o) => o.game === g);
@@ -528,12 +569,22 @@
       }).join("");
 
       // Notifications
-      $("notiList").innerHTML = shared.notifications.map((n) => `
-        <div class="app-card ${n.kind === "rejected" ? "st-rejected" : n.kind === "approved" ? "st-approved" : "st-pending"} flex items-center justify-between gap-2 rounded-2xl px-3 py-2.5 text-xs">
-          <span>${n.text}</span>
-          ${n.unread ? `<span class="rounded-full bg-indigo-600 px-2 py-0.5 text-[9px] font-bold text-white">NEW</span>` : ""}
-        </div>
-      `).join("");
+      $("notiList").innerHTML = shared.notifications.length ? shared.notifications.map((n) => `
+        <button type="button" data-noti-open="${n.id}" class="app-card ${n.kind === "rejected" ? "st-rejected" : n.kind === "approved" ? "st-approved" : "st-pending"} flex w-full items-center justify-between gap-2 rounded-2xl px-3 py-2.5 text-left text-xs">
+          <div class="min-w-0">
+            <p class="font-black">${n.title || "Notification"}</p>
+            <p class="truncate" style="color: var(--text-sub);">${n.text}</p>
+          </div>
+          <span class="shrink-0 text-[10px]" style="color: var(--text-sub);">${n.time || ""}</span>
+        </button>
+      `).join("") : `<div class="app-card rounded-2xl p-4 text-center text-xs" style="color: var(--text-sub);">No notifications</div>`;
+
+      $("notiList").querySelectorAll("[data-noti-open]").forEach((btn) => btn.addEventListener("click", () => {
+        const n = shared.notifications.find((x) => x.id === btn.dataset.notiOpen);
+        if (n) openNotiReader(n);
+      }));
+
+      if (!$("view-noti").classList.contains("hidden")) scheduleNotiAutoDismiss();
     }
 
     function openNav(nav) {
@@ -544,14 +595,20 @@
         b.classList.toggle("font-semibold", !on);
       });
       ["orders", "topups", "wallet", "noti"].forEach((v) => $(`view-${v}`).classList.toggle("hidden", v !== nav));
+      if (nav === "noti") scheduleNotiAutoDismiss();
+      else clearTimeout(notiAutoTimer);
     }
 
     document.querySelectorAll(".dock-btn").forEach((b) => b.addEventListener("click", () => openNav(b.dataset.nav)));
     $("notiBtn").addEventListener("click", () => openNav("noti"));
+    $("notiList").addEventListener("mouseenter", () => { notiPaused = true; clearTimeout(notiAutoTimer); });
+    $("notiList").addEventListener("mouseleave", () => { notiPaused = false; scheduleNotiAutoDismiss(); });
     $("clearNotiBtn").addEventListener("click", () => {
-      shared.notifications.forEach((n) => { n.unread = false; });
+      clearTimeout(notiAutoTimer);
+      shared.notifications = [];
       saveAndSync(t("toast"));
     });
+    $("closeNotiModalBtn").addEventListener("click", closeNotiReaderAndDismiss);
 
     document.querySelectorAll(".ostab").forEach((b) => b.addEventListener("click", () => {
       ordTab = b.dataset.ostab;
@@ -570,7 +627,7 @@
       if (!uid || !delta) return;
       shared.users[uid] = shared.users[uid] || { name: uid, wallet: 0 };
       shared.users[uid].wallet = Number(shared.users[uid].wallet || 0) + delta;
-      pushNoti(`Wallet ${uid}: ${delta >= 0 ? "+" : ""}${delta} (${note || "manual"})`, delta >= 0 ? "approved" : "rejected");
+      pushNoti("Wallet Adjusted", `${uid}: ${delta >= 0 ? "+" : ""}${delta} (${note || "manual"})`, delta >= 0 ? "approved" : "rejected");
       $("wUid").value = ""; $("wDelta").value = ""; $("wNote").value = "";
       saveAndSync(t("toast"));
     });
