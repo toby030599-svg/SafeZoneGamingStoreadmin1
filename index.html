@@ -93,7 +93,6 @@
 </head>
 <body class="flex min-h-dvh flex-col pb-20">
 
-  <!-- Compact Top Bar -->
   <header class="sticky top-0 z-30 border-b border-indigo-400/20 backdrop-blur-md" style="background: var(--header-bg);">
     <div class="mx-auto flex max-w-5xl items-center justify-between gap-2 px-3 py-2">
       <div class="flex min-w-0 items-center gap-2">
@@ -101,7 +100,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 data-i18n="hdrTitle" class="truncate text-xs font-black whitespace-nowrap sm:text-sm">SafeZone Admin 1</h1>
-            <span class="shrink-0 rounded-full bg-emerald-500/20 px-1.5 py-0.5 text-[9px] font-bold whitespace-nowrap text-emerald-300">P&amp;L</span>
+            <span id="modePill" class="shrink-0 rounded-full bg-emerald-500/20 px-1.5 py-0.5 text-[9px] font-bold whitespace-nowrap text-emerald-300">P&amp;L</span>
           </div>
           <p data-i18n="hdrSub" class="hidden truncate text-[10px] sm:block" style="color: var(--text-sub);">Top-Ups, Orders, Wallet &amp; Profit</p>
         </div>
@@ -121,8 +120,6 @@
   </header>
 
   <main class="mx-auto w-full max-w-5xl flex-1 space-y-3.5 px-3 pt-3.5">
-
-    <!-- Profit / Cost / Orders KPI Strip -->
     <section class="grid grid-cols-2 gap-2 sm:grid-cols-5">
       <div class="app-card rounded-2xl px-3 py-2">
         <p data-i18n="kpiRevenue" class="text-[10px]" style="color: var(--text-sub);">Revenue</p>
@@ -146,7 +143,6 @@
       </div>
     </section>
 
-    <!-- 1. ORDERS -->
     <section id="view-orders" class="space-y-2.5">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap gap-1.5">
@@ -163,7 +159,6 @@
         <input id="ordSearch" data-i18n-ph="searchOrd" type="text" class="w-full rounded-xl px-3 py-1.5 sm:w-56" />
       </div>
 
-      <!-- Game Chips (Replaces select) -->
       <div class="flex flex-wrap gap-1.5">
         <button type="button" data-game="all" class="gchip subtab-on rounded-full border border-indigo-400/25 px-2.5 py-0.5 text-[10px] font-bold">All</button>
         <button type="button" data-game="MLBB" class="gchip hover-pill rounded-full border border-indigo-400/25 px-2.5 py-0.5 text-[10px] font-bold">MLBB</button>
@@ -174,7 +169,6 @@
       <div id="orderList" class="grid grid-cols-1 gap-2.5 sm:grid-cols-2"></div>
     </section>
 
-    <!-- 2. TOP-UPS -->
     <section id="view-topups" class="hidden space-y-2.5">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap gap-1.5">
@@ -193,7 +187,6 @@
       <div id="topupList" class="grid grid-cols-1 gap-2.5 sm:grid-cols-2"></div>
     </section>
 
-    <!-- 3. WALLET & PROFIT REPORT -->
     <section id="view-wallet" class="hidden space-y-3">
       <div class="app-card space-y-2.5 rounded-2xl p-3.5">
         <h2 data-i18n="pnlHdr" class="text-xs font-black sm:text-sm">Profit &amp; Loss Breakdown</h2>
@@ -211,7 +204,6 @@
       </div>
     </section>
 
-    <!-- 4. NOTIFICATIONS CENTER (Kept as history, unread stops incrementing once viewed) -->
     <section id="view-noti" class="hidden space-y-2.5">
       <div class="flex items-center justify-between gap-2">
         <div>
@@ -224,7 +216,6 @@
     </section>
   </main>
 
-  <!-- Slip Preview Modal -->
   <div id="slipModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4">
     <div class="app-card w-full max-w-md space-y-3 rounded-2xl p-4">
       <div class="flex items-center justify-between">
@@ -235,7 +226,6 @@
     </div>
   </div>
 
-  <!-- Readable Noti Detail Modal -->
   <div id="notiModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4">
     <div class="app-card w-full max-w-md space-y-3 rounded-2xl p-4">
       <div class="flex items-center justify-between">
@@ -248,7 +238,6 @@
     </div>
   </div>
 
-  <!-- Compact Bottom Dock -->
   <nav class="fixed inset-x-0 bottom-2.5 z-30 px-3">
     <div class="app-card mx-auto grid max-w-xl grid-cols-4 gap-1 rounded-full p-1 backdrop-blur-md">
       <button type="button" data-nav="orders" class="dock-btn dock-active rounded-full py-1.5 text-xs font-bold" data-i18n="navOrders">Orders</button>
@@ -260,7 +249,28 @@
 
   <div id="toast" class="fixed right-3 top-14 z-50 hidden rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-bold text-white shadow-lg"></div>
 
-  <script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, onValue, update, push, set, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const FIREBASE_CONFIG = {
+      apiKey: "REPLACE_WITH_API_KEY",
+      authDomain: "REPLACE_WITH_AUTH_DOMAIN",
+      databaseURL: "https://topup-safezone1-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "REPLACE_WITH_PROJECT_ID",
+      storageBucket: "REPLACE_WITH_STORAGE_BUCKET",
+      messagingSenderId: "REPLACE_WITH_MESSAGING_SENDER_ID",
+      appId: "REPLACE_WITH_APP_ID"
+    };
+
+    const hasRealFirebase =
+      FIREBASE_CONFIG.apiKey &&
+      !FIREBASE_CONFIG.apiKey.startsWith("REPLACE_WITH_") &&
+      FIREBASE_CONFIG.projectId &&
+      !FIREBASE_CONFIG.projectId.startsWith("REPLACE_WITH_");
+
+    const db = hasRealFirebase ? getDatabase(initializeApp(FIREBASE_CONFIG)) : null;
+
     const SYNC_KEY = "sz_shared_v1";
     const channel = "BroadcastChannel" in window ? new BroadcastChannel("safezone_sync") : null;
     const $ = (id) => document.getElementById(id);
@@ -300,9 +310,9 @@
 
     const DEFAULT_DATA = {
       users: {
-        "uid-001": { name: "TharGyi", wallet: 10000 },
-        "uid-002": { name: "AyeChan", wallet: 2000 },
-        "uid-003": { name: "KoMin", wallet: 0 }
+        "uid-001": { name: "TharGyi", walletBalance: 10000 },
+        "uid-002": { name: "AyeChan", walletBalance: 2000 },
+        "uid-003": { name: "KoMin", walletBalance: 0 }
       },
       topups: [
         { id: "t1", uid: "uid-001", name: "TharGyi", method: "KBZPay", amount: 15000, status: "pending", note: "", slip: "https://placehold.co/600x800/1e1b4b/ffffff?text=KBZPay+Slip" },
@@ -342,14 +352,13 @@
     let tuTab = "pending";
     let gameFilter = "all";
     const t = (k) => I18N[lang][k] ?? k;
+    const normSt = (s) => String(s || "pending").toLowerCase();
+    const getUserWallet = (uid) => Number(shared.users?.[uid]?.walletBalance ?? shared.users?.[uid]?.wallet ?? 0);
 
     function pushNoti(title, text, kind = "info") {
       shared.notifications.unshift({
         id: String(Date.now() + Math.random()),
-        title,
-        text,
-        kind,
-        unread: true,
+        title, text, kind, unread: true,
         time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
       });
       shared.notifications = shared.notifications.slice(0, 60);
@@ -376,32 +385,42 @@
     }
 
     function statusClass(st) {
-      if (st === "approved" || st === "completed") return "st-approved";
-      if (st === "rejected" || st === "refunded") return "st-rejected";
+      const s = normSt(st);
+      if (s === "approved" || s === "completed" || s === "done") return "st-approved";
+      if (s === "rejected" || s === "refunded" || s === "failed") return "st-rejected";
       return "st-pending";
     }
 
     function badgeClass(st) {
-      if (st === "approved" || st === "completed") return "bg-emerald-500/20 text-emerald-300";
-      if (st === "rejected" || st === "refunded") return "bg-rose-600/30 text-rose-200";
+      const s = normSt(st);
+      if (s === "approved" || s === "completed" || s === "done") return "bg-emerald-500/20 text-emerald-300";
+      if (s === "rejected" || s === "refunded" || s === "failed") return "bg-rose-600/30 text-rose-200";
       return "bg-amber-500/20 text-amber-300";
     }
 
     function openNotiReader(n) {
       n.unread = false;
-      localStorage.setItem(SYNC_KEY, JSON.stringify(shared));
-      channel?.postMessage({ type: "state_updated", source: "admin1" });
+      saveAndSync();
       $("notiModalKind").textContent = n.kind || "INFO";
       $("notiModalTime").textContent = n.time || "";
       $("notiModalTitle").textContent = n.title || "Notification";
       $("notiModalBody").textContent = n.text || "";
       $("notiModal").classList.remove("hidden");
       $("notiModal").classList.add("flex");
-      renderAll();
+    }
+
+    async function adjustWalletRemote(uid, delta) {
+      shared.users[uid] = shared.users[uid] || { name: uid, displayName: uid, walletBalance: 0, wallet: 0 };
+      const nextBal = getUserWallet(uid) + Number(delta || 0);
+      shared.users[uid].walletBalance = nextBal;
+      shared.users[uid].wallet = nextBal;
+      if (db) {
+        await runTransaction(ref(db, `users/${uid}/walletBalance`), (cur) => Number(cur || 0) + Number(delta || 0));
+      }
     }
 
     function renderAll() {
-      const approvedOrders = shared.orders.filter((o) => o.status === "approved" || o.status === "completed");
+      const approvedOrders = shared.orders.filter((o) => ["approved", "completed", "done"].includes(normSt(o.status)));
       const revenue = approvedOrders.reduce((s, o) => s + Number(o.price || 0), 0);
       const cost = approvedOrders.reduce((s, o) => s + Number(o.cost || 0), 0);
       const profit = revenue - cost;
@@ -410,30 +429,30 @@
       $("kpiCost").textContent = `${cost.toLocaleString()} Ks`;
       $("kpiProfit").textContent = `${profit >= 0 ? "+" : ""}${profit.toLocaleString()} Ks`;
       $("kpiProfit").className = `mt-0.5 text-sm font-black ${profit >= 0 ? "text-emerald-400" : "text-rose-400"}`;
-      $("kpiPendingOrd").textContent = String(shared.orders.filter((o) => o.status === "pending").length);
-      $("kpiPendingTu").textContent = String(shared.topups.filter((x) => x.status === "pending").length);
+      $("kpiPendingOrd").textContent = String(shared.orders.filter((o) => normSt(o.status) === "pending").length);
+      $("kpiPendingTu").textContent = String(shared.topups.filter((x) => normSt(x.status) === "pending").length);
 
       const unreadCount = shared.notifications.filter((n) => n.unread !== false).length;
       $("notiBadge").textContent = String(unreadCount);
       $("notiBadge").classList.toggle("hidden", unreadCount === 0);
 
-      $("cntOrdPending").textContent = String(shared.orders.filter((o) => o.status === "pending").length);
-      $("cntOrdApproved").textContent = String(shared.orders.filter((o) => o.status === "approved" || o.status === "completed").length);
-      $("cntOrdRejected").textContent = String(shared.orders.filter((o) => o.status === "rejected" || o.status === "refunded").length);
+      $("cntOrdPending").textContent = String(shared.orders.filter((o) => normSt(o.status) === "pending").length);
+      $("cntOrdApproved").textContent = String(approvedOrders.length);
+      $("cntOrdRejected").textContent = String(shared.orders.filter((o) => ["rejected", "refunded", "failed"].includes(normSt(o.status))).length);
 
-      $("cntTuPending").textContent = String(shared.topups.filter((x) => x.status === "pending").length);
-      $("cntTuApproved").textContent = String(shared.topups.filter((x) => x.status === "approved").length);
-      $("cntTuRejected").textContent = String(shared.topups.filter((x) => x.status === "rejected").length);
+      $("cntTuPending").textContent = String(shared.topups.filter((x) => normSt(x.status) === "pending").length);
+      $("cntTuApproved").textContent = String(shared.topups.filter((x) => ["approved", "done"].includes(normSt(x.status))).length);
+      $("cntTuRejected").textContent = String(shared.topups.filter((x) => ["rejected", "failed"].includes(normSt(x.status))).length);
 
-      // Orders
       const oq = ($("ordSearch").value || "").trim().toLowerCase();
       const ordFiltered = shared.orders.filter((o) => {
+        const s = normSt(o.status);
         const matchTab =
-          ordTab === "pending" ? o.status === "pending" :
-          ordTab === "approved" ? (o.status === "approved" || o.status === "completed") :
-          (o.status === "rejected" || o.status === "refunded");
+          ordTab === "pending" ? s === "pending" :
+          ordTab === "approved" ? ["approved", "completed", "done"].includes(s) :
+          ["rejected", "refunded", "failed"].includes(s);
         const matchGame = gameFilter === "all" || o.game === gameFilter;
-        const matchQ = !oq || o.game.toLowerCase().includes(oq) || o.pkg.toLowerCase().includes(oq) || o.uid.toLowerCase().includes(oq);
+        const matchQ = !oq || `${o.game || ""} ${o.pkg || ""} ${o.uid || ""}`.toLowerCase().includes(oq);
         return matchTab && matchGame && matchQ;
       });
 
@@ -453,36 +472,35 @@
               <span class="text-amber-300">${t("costLbl")}: ${Number(o.cost || 0).toLocaleString()}</span>
               <span class="${diff >= 0 ? "text-emerald-400" : "text-rose-400"} font-bold">${diff >= 0 ? t("profitLbl") : t("lossLbl")}: ${diff >= 0 ? "+" : ""}${diff.toLocaleString()}</span>
             </div>
-            ${o.status === "pending" ? `
+            ${normSt(o.status) === "pending" ? `
               <input data-o-note="${o.id}" type="text" value="${o.note || ""}" placeholder="${t("reasonPh")}" class="w-full rounded-lg px-2.5 py-1.5 text-xs" />
               <div class="flex gap-1.5">
                 <button type="button" data-o="${o.id}" data-st="approved" class="flex-1 rounded-lg bg-emerald-600 py-1.5 text-[11px] font-bold text-white">${t("approve")}</button>
                 <button type="button" data-o="${o.id}" data-st="rejected" class="flex-1 rounded-lg bg-rose-600 py-1.5 text-[11px] font-bold text-white">${t("reject")}</button>
               </div>
-            ` : (o.note ? `<p class="text-[11px] ${o.status === "rejected" || o.status === "refunded" ? "text-rose-200" : "text-emerald-300"}">Note: ${o.note}</p>` : "")}
+            ` : (o.note ? `<p class="text-[11px] ${normSt(o.status) === "rejected" || normSt(o.status) === "refunded" ? "text-rose-200" : "text-emerald-300"}">Note: ${o.note}</p>` : "")}
           </div>
         `;
       }).join("") : `<div class="app-card rounded-2xl p-4 text-center text-xs" style="color: var(--text-sub);">No orders in ${ordTab}</div>`;
 
-      $("orderList").querySelectorAll("[data-o]").forEach((btn) => btn.addEventListener("click", () => {
+      $("orderList").querySelectorAll("[data-o]").forEach((btn) => btn.addEventListener("click", async () => {
         const ord = shared.orders.find((y) => y.id === btn.dataset.o);
-        if (!ord || ord.status !== "pending") return;
+        if (!ord || normSt(ord.status) !== "pending") return;
         const note = (document.querySelector(`[data-o-note="${ord.id}"]`)?.value || "").trim();
         const next = btn.dataset.st;
         ord.status = next; ord.note = note;
         if (next === "rejected") {
-          shared.users[ord.uid] = shared.users[ord.uid] || { name: ord.uid, wallet: 0 };
-          shared.users[ord.uid].wallet = Number(shared.users[ord.uid].wallet || 0) + Number(ord.price || 0);
+          await adjustWalletRemote(ord.uid, Number(ord.price || 0));
           pushNoti("Order Rejected", `Order ${ord.id} (${ord.game}) REJECTED & refunded ${Number(ord.price).toLocaleString()} Ks`, "rejected");
         } else {
           pushNoti("Order Approved", `Order ${ord.id} (${ord.game}) APPROVED`, "approved");
         }
+        if (db && ord.firebaseKey) await update(ref(db, `orders/${ord.firebaseKey}`), { status: next === "rejected" ? "Rejected" : "Approved", reason: note, updatedAt: Date.now() });
         saveAndSync(t("toast"));
       }));
 
-      // Top-ups
       const tq = ($("tuSearch").value || "").trim().toLowerCase();
-      const tuFiltered = shared.topups.filter((x) => x.status === tuTab && (!tq || x.uid.toLowerCase().includes(tq) || x.name.toLowerCase().includes(tq)));
+      const tuFiltered = shared.topups.filter((x) => normSt(x.status) === tuTab && (!tq || `${x.uid || ""} ${x.name || ""}`.toLowerCase().includes(tq)));
 
       $("topupList").innerHTML = tuFiltered.length ? tuFiltered.map((x) => `
         <div class="app-card ${statusClass(x.status)} space-y-2 rounded-2xl p-3">
@@ -490,15 +508,15 @@
             <p class="text-xs font-black">${x.name} • <span class="text-emerald-400">${Number(x.amount).toLocaleString()} Ks</span></p>
             <span class="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${badgeClass(x.status)}">${x.status}</span>
           </div>
-          <p class="text-[11px]" style="color: var(--text-sub);">${x.method} • ${x.uid} • Wallet: ${(shared.users[x.uid]?.wallet ?? 0).toLocaleString()} Ks</p>
+          <p class="text-[11px]" style="color: var(--text-sub);">${x.method} • ${x.uid} • Wallet: ${getUserWallet(x.uid).toLocaleString()} Ks</p>
           <button type="button" data-slip="${x.id}" class="rounded-lg bg-indigo-500/25 px-2.5 py-1 text-[10px] font-bold text-indigo-200">${t("slipBtn")}</button>
-          ${x.status === "pending" ? `
+          ${normSt(x.status) === "pending" ? `
             <input data-tu-note="${x.id}" type="text" value="${x.note || ""}" placeholder="${t("reasonPh")}" class="w-full rounded-lg px-2.5 py-1.5 text-xs" />
             <div class="flex gap-1.5">
               <button type="button" data-tu="${x.id}" data-st="approved" class="flex-1 rounded-lg bg-emerald-600 py-1.5 text-[11px] font-bold text-white">${t("approve")}</button>
               <button type="button" data-tu="${x.id}" data-st="rejected" class="flex-1 rounded-lg bg-rose-600 py-1.5 text-[11px] font-bold text-white">${t("reject")}</button>
             </div>
-          ` : (x.note ? `<p class="text-[11px] ${x.status === "rejected" ? "text-rose-200" : "text-emerald-300"}">Note: ${x.note}</p>` : "")}
+          ` : (x.note ? `<p class="text-[11px] ${normSt(x.status) === "rejected" ? "text-rose-200" : "text-emerald-300"}">Note: ${x.note}</p>` : "")}
         </div>
       `).join("") : `<div class="app-card rounded-2xl p-4 text-center text-xs" style="color: var(--text-sub);">No top-ups in ${tuTab}</div>`;
 
@@ -510,25 +528,23 @@
         $("slipModal").classList.remove("hidden"); $("slipModal").classList.add("flex");
       }));
 
-      $("topupList").querySelectorAll("[data-tu]").forEach((b) => b.addEventListener("click", () => {
+      $("topupList").querySelectorAll("[data-tu]").forEach((b) => b.addEventListener("click", async () => {
         const item = shared.topups.find((y) => y.id === b.dataset.tu);
-        if (!item || item.status !== "pending") return;
+        if (!item || normSt(item.status) !== "pending") return;
         const note = (document.querySelector(`[data-tu-note="${item.id}"]`)?.value || "").trim();
         const next = b.dataset.st;
         item.status = next; item.note = note;
         if (next === "approved") {
-          shared.users[item.uid] = shared.users[item.uid] || { name: item.name, wallet: 0 };
-          shared.users[item.uid].wallet = Number(shared.users[item.uid].wallet || 0) + Number(item.amount || 0);
+          await adjustWalletRemote(item.uid, Number(item.amount || 0));
           pushNoti("Top-Up Approved", `${item.name} (${item.uid}) +${Number(item.amount).toLocaleString()} Ks`, "approved");
         } else {
           pushNoti("Top-Up Rejected", `${item.name} (${item.uid}) REJECTED`, "rejected");
         }
+        if (db && item.firebaseKey) await update(ref(db, `walletTopups/${item.firebaseKey}`), { status: next === "approved" ? "Approved" : "Rejected", adminNote: note, updatedAt: Date.now() });
         saveAndSync(t("toast"));
       }));
 
-      // P&L
-      const games = ["MLBB", "PUBG", "FF"];
-      $("pnlRows").innerHTML = games.map((g) => {
+      $("pnlRows").innerHTML = ["MLBB", "PUBG", "FF"].map((g) => {
         const list = approvedOrders.filter((o) => o.game === g);
         const r = list.reduce((s, o) => s + Number(o.price || 0), 0);
         const c = list.reduce((s, o) => s + Number(o.cost || 0), 0);
@@ -541,7 +557,6 @@
         `;
       }).join("");
 
-      // Notifications (kept in list; unread badge stops counting once read)
       $("notiList").innerHTML = shared.notifications.length ? shared.notifications.map((n) => {
         const isUnread = n.unread !== false;
         return `
@@ -584,49 +599,55 @@
       shared.notifications.forEach((n) => { n.unread = false; });
       saveAndSync(t("toast"));
     });
-    $("closeNotiModalBtn").addEventListener("click", () => {
-      $("notiModal").classList.add("hidden");
-      $("notiModal").classList.remove("flex");
-    });
-
-    document.querySelectorAll(".gchip").forEach((b) => b.addEventListener("click", () => {
-      gameFilter = b.dataset.game;
-      document.querySelectorAll(".gchip").forEach((x) => x.classList.toggle("subtab-on", x.dataset.game === gameFilter));
-      renderAll();
-    }));
-
-    document.querySelectorAll(".ostab").forEach((b) => b.addEventListener("click", () => {
-      ordTab = b.dataset.ostab;
-      document.querySelectorAll(".ostab").forEach((x) => x.classList.toggle("subtab-on", x.dataset.ostab === ordTab));
-      renderAll();
-    }));
-    document.querySelectorAll(".tstab").forEach((b) => b.addEventListener("click", () => {
-      tuTab = b.dataset.tstab;
-      document.querySelectorAll(".tstab").forEach((x) => x.classList.toggle("subtab-on", x.dataset.tstab === tuTab));
-      renderAll();
-    }));
-
+    $("closeNotiModalBtn").addEventListener("click", () => { $("notiModal").classList.add("hidden"); $("notiModal").classList.remove("flex"); });
+    document.querySelectorAll(".gchip").forEach((b) => b.addEventListener("click", () => { gameFilter = b.dataset.game; document.querySelectorAll(".gchip").forEach((x) => x.classList.toggle("subtab-on", x.dataset.game === gameFilter)); renderAll(); }));
+    document.querySelectorAll(".ostab").forEach((b) => b.addEventListener("click", () => { ordTab = b.dataset.ostab; document.querySelectorAll(".ostab").forEach((x) => x.classList.toggle("subtab-on", x.dataset.ostab === ordTab)); renderAll(); }));
+    document.querySelectorAll(".tstab").forEach((b) => b.addEventListener("click", () => { tuTab = b.dataset.tstab; document.querySelectorAll(".tstab").forEach((x) => x.classList.toggle("subtab-on", x.dataset.tstab === tuTab)); renderAll(); }));
     $("closeSlipBtn").addEventListener("click", () => { $("slipModal").classList.add("hidden"); $("slipModal").classList.remove("flex"); });
-    $("wApplyBtn").addEventListener("click", () => {
+
+    $("wApplyBtn").addEventListener("click", async () => {
       const uid = $("wUid").value.trim(), delta = Number($("wDelta").value || 0), note = $("wNote").value.trim();
       if (!uid || !delta) return;
-      shared.users[uid] = shared.users[uid] || { name: uid, wallet: 0 };
-      shared.users[uid].wallet = Number(shared.users[uid].wallet || 0) + delta;
+      await adjustWalletRemote(uid, delta);
       pushNoti("Wallet Adjusted", `${uid}: ${delta >= 0 ? "+" : ""}${delta} (${note || "manual"})`, delta >= 0 ? "approved" : "rejected");
+      if (db) await set(push(ref(db, "alerts")), { title: "Wallet Adjusted", body: `${uid}: ${delta >= 0 ? "+" : ""}${delta} (${note || "admin"})`, type: "info", createdAt: Date.now() });
       $("wUid").value = ""; $("wDelta").value = ""; $("wNote").value = "";
       saveAndSync(t("toast"));
     });
 
-    $("themeBtn").addEventListener("click", () => {
-      const isLight = document.documentElement.classList.toggle("light");
-      $("themeIcon").setAttribute("data-lucide", isLight ? "moon" : "sun");
-      lucide.createIcons();
-    });
+    $("themeBtn").addEventListener("click", () => { const isLight = document.documentElement.classList.toggle("light"); $("themeIcon").setAttribute("data-lucide", isLight ? "moon" : "sun"); lucide.createIcons(); });
     $("langBtn").addEventListener("click", () => { lang = lang === "my" ? "en" : "my"; applyLang(); });
     ["ordSearch", "tuSearch"].forEach((id) => $(id).addEventListener("input", renderAll));
 
     window.addEventListener("storage", (e) => { if (e.key === SYNC_KEY) { shared = loadShared(); renderAll(); } });
     if (channel) channel.onmessage = () => { shared = loadShared(); renderAll(); };
+
+    if (db) {
+      $("modePill").textContent = "LIVE";
+      onValue(ref(db, "users"), (s) => {
+        const val = s.val() || {};
+        Object.entries(val).forEach(([uid, u]) => {
+          shared.users[uid] = { ...(shared.users[uid] || {}), name: u.displayName || u.name || uid, walletBalance: Number(u.walletBalance || 0), wallet: Number(u.walletBalance || 0) };
+        });
+        renderAll();
+      });
+      onValue(ref(db, "orders"), (s) => {
+        const list = [];
+        s.forEach((c) => {
+          const v = c.val() || {};
+          list.push({ firebaseKey: c.key, id: v.orderId || c.key, uid: v.userUid || "", game: v.game || "MLBB", pkg: v.packageName || "", price: Number(v.price || 0), cost: Number(v.cost || 0), status: normSt(v.status), note: v.reason || "" });
+        });
+        shared.orders = list; renderAll();
+      });
+      onValue(ref(db, "walletTopups"), (s) => {
+        const list = [];
+        s.forEach((c) => {
+          const v = c.val() || {};
+          list.push({ firebaseKey: c.key, id: v.txId || c.key, uid: v.userUid || "", name: v.customerName || v.userUid || "", method: v.method || "Wallet Slip", amount: Number(v.amount || 0), status: normSt(v.status), note: v.adminNote || "", slip: v.slipUrl || v.imageUrl || "" });
+        });
+        shared.topups = list; renderAll();
+      });
+    }
 
     applyLang();
     lucide.createIcons();
