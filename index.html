@@ -172,7 +172,33 @@ input, textarea, select {
   }
 </style></head><body><header class="sticky top-0 z-20 border-b border-indigo-400/15 bg-[#071522]/95"><div class="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-3"><div><b>SAFEZONE <span class="text-indigo-300">ADMIN 1</span></b><div class="text-[10px] muted">Finance · Orders · Wallet</div> <div class="text-xs muted">Signed in: <span id="who"></span></div>
 </div><div class="flex gap-2"><span id="connectionStatus" class="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-1 text-[10px] text-emerald-300">● Online</span>
-  <button id="refresh" class="btn soft hide">Refresh</button><button id="logout" class="btn soft hide">Logout</button></div></div></header><main class="mx-auto max-w-6xl space-y-4 px-3 py-4"><section id="login" class="panel mx-auto mt-10 max-w-sm rounded-2xl p-5"><h1 class="text-xl font-black">Admin 1 Login</h1><p class="mb-4 text-xs muted">Admin 1 သို့မဟုတ် Super Admin</p><form id="loginForm" class="space-y-3"><input id="email" type="email" required placeholder="Email"><input id="password" type="password" required placeholder="Password"><button class="btn primary w-full">Login</button><p id="loginError" class="text-xs text-rose-400"></p></form></section><section id="app" class="hide space-y-4"><div class="grid grid-cols-2 gap-2 sm:grid-cols-5"><div class="item"><small class="muted">Completed Sales</small><b id="revenue" class="block text-xl">—</b></div><div class="item"><small class="muted">Cost</small><b id="cost" class="block text-xl text-amber-300">—</b></div><div class="item"><small class="muted">Profit</small><b id="profit" class="block text-xl text-emerald-300">—</b></div><div class="item"><small class="muted">Pending Orders</small><b id="pendingOrders" class="block text-xl">—</b></div><div class="item"><small class="muted">Pending Deposits</small><b id="pendingDeposits" class="block text-xl">—</b></div></div><nav class="flex gap-2 overflow-x-auto"><button class="tab active" data-view="orders">Orders</button><button class="tab" data-view="deposits">Deposits</button><button class="tab" data-view="wallet">Wallet</button><button class="tab" data-view="prices">Price Overview</button></nav><section id="view-orders" class="view space-y-3"><div class="flex flex-wrap items-center justify-between gap-2"><h2 class="font-black">Orders</h2><input id="orderSearch" class="max-w-xs" placeholder="UID / Player / Package"></div>
+  <button id="refresh" class="btn soft hide">Refresh</button><button id="logout" class="btn soft hide">Logout</button></div></div></header><main class="mx-auto max-w-6xl space-y-4 px-3 py-4"><section id="login" class="panel mx-auto mt-10 max-w-sm rounded-2xl p-5"><h1 class="text-xl font-black">Admin 1 Login</h1><p class="mb-4 text-xs muted">Admin 1 သို့မဟုတ် Super Admin</p><form id="loginForm" class="space-y-3"><input id="email" type="email" required placeholder="Email"><input id="password" type="password" required placeholder="Password"><button class="btn primary w-full">Login</button><p id="loginError" class="text-xs text-rose-400"></p></form></section><section id="app" class="hide space-y-4"><div class="grid grid-cols-2 gap-2 sm:grid-cols-5"><div class="item"><small class="muted">Completed Sales</small><b id="revenue" class="block text-xl">—</b></div><div class="item"><small class="muted">Cost</small><b id="cost" class="block text-xl text-amber-300">—</b></div><div class="item"><small class="muted">Profit</small><b id="profit" class="block text-xl text-emerald-300">—</b></div><div class="item"><small class="muted">Pending Orders</small><b id="pendingOrders" class="block text-xl">—</b></div><div class="item"><small class="muted">Pending Deposits</small><b id="pendingDeposits" class="block text-xl">—</b></div></div><section class="item space-y-3">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <h2 class="font-black">Sales Analytics</h2>
+    <select id="analyticsRange" class="max-w-[150px]">
+      <option value="7">Last 7 Days</option>
+      <option value="30">Last 30 Days</option>
+      <option value="90">Last 90 Days</option>
+    </select>
+  </div>
+
+  <div class="grid grid-cols-3 gap-2 text-center">
+    <div class="rounded-xl bg-indigo-500/10 p-2">
+      <small class="muted">Sales</small>
+      <b id="chartSales" class="block text-sm">0 Ks</b>
+    </div>
+    <div class="rounded-xl bg-amber-500/10 p-2">
+      <small class="muted">Orders</small>
+      <b id="chartOrders" class="block text-sm">0</b>
+    </div>
+    <div class="rounded-xl bg-emerald-500/10 p-2">
+      <small class="muted">Profit</small>
+      <b id="chartProfit" class="block text-sm">0 Ks</b>
+    </div>
+  </div>
+
+  <div id="salesChart" class="flex h-44 items-end gap-2 border-b border-indigo-400/20 pb-2"></div>
+  </section> <nav class="flex gap-2 overflow-x-auto"><button class="tab active" data-view="orders">Orders</button><button class="tab" data-view="deposits">Deposits</button><button class="tab" data-view="wallet">Wallet</button><button class="tab" data-view="prices">Price Overview</button></nav><section id="view-orders" class="view space-y-3"><div class="flex flex-wrap items-center justify-between gap-2"><h2 class="font-black">Orders</h2><input id="orderSearch" class="max-w-xs" placeholder="UID / Player / Package"></div>
  <select id="orderStatus" class="w-full">
   <option value="">All Orders</option>
   <option value="pending">Pending</option>
