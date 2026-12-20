@@ -23,7 +23,11 @@ const id=b.dataset.id;
 const action=b.dataset.order==='approved'?'Approve':'Reject & Refund';
 if(!confirm(`ဒီ Order ကို ${action} လုပ်မှာ သေချာပါသလား?`))return;
 const {error}=await sb.rpc('admin_review_order',
-                                                                                                                                                                 {p_order_id:id,p_status:b.dataset.order,p_note:$(`[data-note="${CSS.escape(id)}"]`)?.value||''});if(error)throw error;await load()}else if(b.dataset.complete){const id=b.dataset.complete,{error}=await sb.rpc('admin_complete_order',{p_order_id:id,p_note:$(`[data-completion="${CSS.escape(id)}"]`)?.value||''});if(error)throw error;await load()}else if(b.dataset.deposit){
+                                                                                                                                                                 {p_order_id:id,p_status:b.dataset.order,p_note:$(`[data-note="${CSS.escape(id)}"]`)?.value||''});if(error)throw error;await load()}else if(b.dataset.complete){
+const id=b.dataset.complete;
+if(!confirm('ဒီ Order ကို Completed အဖြစ် သတ်မှတ်မှာ သေချာပါသလား?'))return;
+const {error}=await sb.rpc('admin_complete_order',
+                                                                                                                                                                                                                                                                                                                                                                                 {p_order_id:id,p_note:$(`[data-completion="${CSS.escape(id)}"]`)?.value||''});if(error)throw error;await load()}else if(b.dataset.deposit){
 const id=b.dataset.id;
 const action=b.dataset.deposit==='approved'?'Approve':'Reject';
 if(!confirm(`ဒီ Deposit ကို ${action} လုပ်မှာ သေချာပါသလား?`))return;
