@@ -293,7 +293,71 @@ toast.t=setTimeout(()=>el.classList.add('hidden'),2500);
     </div>`;
   }).join('');
 }
-function render(){const done=S.orders.filter(x=>x.status==='completed'),rev=done.reduce((a,x)=>a+Number(x.price||0),0),cost=done.reduce((a,x)=>a+Number(x.cost||0),0);$('revenue').textContent=money(rev);$('cost').textContent=money(cost);$('profit').textContent=money(rev-cost);$('pendingOrders').textContent=S.orders.filter(x=>x.status==='pending').length;$('pendingDeposits').textContent=S.deposits.filter(x=>x.status==='pending').length;renderOrders();renderDeposits();renderAnalytics();$('wallets').innerHTML=S.wallets.map(w=>`<div class="flex justify-between border-b border-indigo-400/10 py-1 text-[11px]"><span class="truncate">${esc(w.user_id)}</span><b>${money(w.balance)}</b></div>`).join('');$('packages').innerHTML=S.packages.map(p=>`<div class="item"><b>${esc(p.game_key)} · ${esc(p.server_key||'global-server')} · ${esc(p.name)}</b><div class="mt-2 flex flex-wrap gap-3 text-xs"><span class="text-cyan-300">Selling ${money(p.price)}</span><span class="text-amber-300">Cost ${money(p.cost)}</span><span class="text-emerald-300">Profit ${money(p.source_profit??Number(p.price)-Number(p.cost))}</span></div><div class="mt-1 text-[10px] muted">${p.active?'Active':'Paused'} · Google Sheet</div></div>`).join('')||'<p class="muted">Package မရှိသေးပါ။</p>'}const PAGE_SIZE=10;
+function render(){const done=S.orders.filter(x=>x.status==='completed'),rev=done.reduce((a,x)=>a+Number(x.price||0),0),cost=done.reduce((a,x)=>a+Number(x.cost||0),0);$('revenue').textContent=money(rev);$('cost').textContent=money(cost);$('profit').textContent=money(rev-cost);$('pendingOrders').textContent=S.orders.filter(x=>x.status==='pending').length;$('pendingDeposits').textContent=S.deposits.filter(x=>x.status==='pending').length;renderOrders();renderDeposits();renderAnalytics();$('wallets').innerHTML=S.wallets.map(w=>`<div class="flex justify-between border-b border-indigo-400/10 py-1 text-[11px]"><span class="truncate">${esc(w.user_id)}</span><b>${money(w.balance)}</b></div>`).join('');$('packages').innerHTML=S.packages.map(p=>`<div class="item"><b>${esc(p.game_key)} · ${esc(p.server_key||'global-server')} · ${esc(p.name)}</b><div class="mt-2 flex flex-wrap gap-3 text-xs"><span class="text-cyan-300">Selling ${money(p.price)}</span><span class="text-amber-300">Cost ${money(p.cost)}</span><span class="text-emerald-300">Profit ${money(p.source_profit??Number(p.price)-Number(p.cost))}</span></div><div class="mt-1 text-[10px] muted">${p.active?'Active':'Paused'} · Google Sheet</div></div>`).join('')||'<p class="muted">Package မရှိသေးပါ။</p>'} function exportCSV(rows,filename){
+  if(!rows.length){
+    toast('Export လုပ်ရန် Data မရှိပါ');
+    return;
+  }
+
+  const columns=Object.keys(rows[0]);
+
+  const csv=[
+    columns.join(','),
+    ...rows.map(row=>columns.map(key=>{
+      const value=String(row[key]??'').replace(/"/g,'""');
+      return `"${value}"`;
+    }).join(','))
+  ].join('\r\n');
+
+  const blob=new Blob(['\uFEFF'+csv],{
+    type:'text/csv;charset=utf-8;'
+  });
+
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement('a');
+
+  link.href=url;
+  link.download=filename+'-'+new Date().toISOString().slice(0,10)+'.csv';
+
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+
+  URL.revokeObjectURL(url);
+}
+
+function exportOrderCSV(){
+  const rows=S.orders.map(o=>({
+    Order_ID:o.id,
+    Customer_UID:o.user_id,
+    Game:o.game,
+    Package:o.package_name,
+    Player_ID:o.player_id,
+    Server_ID:o.server_id,
+    Server:o.server_key,
+    Quantity:o.quantity,
+    Price:o.price,
+    Cost:o.cost,
+    Status:o.status,
+    Created_At:o.created_at
+  }));
+
+  exportCSV(rows,'SafeZone-Orders');
+}
+
+function exportDepositCSV(){
+  const rows=S.deposits.map(d=>({
+    Deposit_ID:d.id,
+    Customer_UID:d.user_id,
+    Amount:d.amount,
+    Payment_Method:d.payment_method,
+    Transaction_ID:d.transaction_id,
+    Status:d.status,
+    Created_At:d.created_at
+  }));
+
+  exportCSV(rows,'SafeZone-Deposits');
+} const PAGE_SIZE=10;
 let orderPage=1;
 let depositPage=1;
 
