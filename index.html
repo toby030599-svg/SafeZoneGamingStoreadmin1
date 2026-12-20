@@ -438,6 +438,8 @@ $('orderStatus').onchange=renderOrders;
 $('depositSearch').oninput=renderDeposits;
 $('depositStatus').onchange=renderDeposits;
   $('analyticsRange').onchange=renderAnalytics;
+  $('exportOrders').onclick=exportOrderCSV;
+$('exportDeposits').onclick=exportDepositCSV;
 $('refresh').onclick=()=>load().catch(e=>toast(e.message));
   $('loginForm').onsubmit=async e=>{e.preventDefault();const {error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){$('loginError').textContent=error.message;return}try{await boot()}catch(err){$('loginError').textContent=err.message}};$('logout').onclick=async()=>{if(heartbeat)clearInterval(heartbeat);channels.forEach(c=>sb.removeChannel(c));await sb.auth.signOut();show(false)};sb.auth.onAuthStateChange(e=>{if(e==='SIGNED_OUT')show(false)});boot().catch(e=>{
   const el=$('loginError');
