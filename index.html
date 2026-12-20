@@ -71,4 +71,55 @@ function updateConnectionStatus(){
 window.addEventListener('online',updateConnectionStatus);
 window.addEventListener('offline',updateConnectionStatus);
 updateConnectionStatus();
+/* TEXT FIT & RESPONSIVE FIX */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  overflow-x: hidden;
+  line-height: 1.65;
+}
+
+#app, main, header, section, .panel, .item {
+  min-width: 0;
+}
+
+button, .btn, .tab {
+  max-width: 100%;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+p, small, label, span, b, strong, h1, h2, h3 {
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+input, textarea, select {
+  min-width: 0;
+  max-width: 100%;
+  font: inherit;
+  line-height: 1.6;
+}
+
+@media (max-width: 480px) {
+  body {
+    font-size: 13px;
+  }
+
+  .item {
+    padding: 11px;
+  }
+
+  .btn, .tab {
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+
+  h1, h2, h3 {
+    line-height: 1.5;
+  }
+}
 </script></body></html>
