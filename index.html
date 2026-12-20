@@ -223,8 +223,27 @@ function renderPagination(containerId,page,total,onChange){
   $(containerId+'Prev').onclick=()=>{if(page>1)onChange(page-1)};
   $(containerId+'Next').onclick=()=>{if(page<pages)onChange(page+1)};
 } 
-  function renderOrders(){const q=$('orderSearch').value.toLowerCase();$('orders').innerHTML=S.orders.filter(o=>(!$('orderStatus').value||o.status===$('orderStatus').value)&&[o.id,o.user_id,o.game,o.package_name,o.player_id].join(' ').toLowerCase().includes(q))
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               .map(o=>`<article class="item space-y-2"><div class="flex justify-between"><b>${esc(o.game)} · ${esc(o.package_name)}</b><span class="pill">${esc(o.status)}</span></div><div class="break-all text-[10px] muted">${esc(o.user_id)} · ${esc(o.id)}</div><div class="grid grid-cols-2 text-xs"><span>Player: ${esc(o.player_id)}</span><span>Server ID: ${esc(o.server_id||'—')}</span><span>Server: ${esc(o.server_key||'—')}</span><span>Qty: ${esc(o.quantity)}</span></div><div class="flex gap-3 text-xs"><b>Sell ${money(o.price)}</b><b class="text-amber-300">Cost ${money(o.cost)}</b></div>${o.status==='pending'?`<input data-note="${esc(o.id)}" placeholder="Review note"><div class="flex gap-2"><button class="btn green flex-1" data-order="approved" data-id="${esc(o.id)}">Approve</button><button class="btn red flex-1" data-order="rejected" data-id="${esc(o.id)}">Reject & Refund</button></div>`:''}${o.status==='approved'?`<input data-completion="${esc(o.id)}" placeholder="Completion note"><button class="btn primary w-full" data-complete="${esc(o.id)}">Mark Completed</button>`:''}</article>`).join('')||'<p class="muted">Order မရှိပါ။</p>'}
+  function renderOrders(){
+  const q=$('orderSearch').value.toLowerCase();
+  const status=$('orderStatus').value;
+
+  const filtered=S.orders.filter(o=>
+    (!status||o.status===status)&&
+    [o.id,o.user_id,o.game,o.package_name,o.player_id]
+      .join(' ').toLowerCase().includes(q)
+  );
+
+  const pages=Math.max(1,Math.ceil(filtered.length/PAGE_SIZE));
+  orderPage=Math.min(orderPage,pages);
+
+  const start=(orderPage-1)*PAGE_SIZE;
+  const current=filtered.slice(start,start+PAGE_SIZE);
+
+  $('orders').innerHTML=current.map(o=>`<article class="item space-y-2"><div class="flex justify-between"><b>${esc(o.game)} · ${esc(o.package_name)}</b><span class="pill">${esc(o.status)}</span></div><div class="break-all text-[10px] muted">${esc(o.user_id)} · ${esc(o.id)}</div><div class="grid grid-cols-2 text-xs"><span>Player: ${esc(o.player_id)}</span><span>Server ID: ${esc(o.server_id||'—')}</span><span>Server: ${esc(o.server_key||'—')}</span><span>Qty: ${esc(o.quantity)}</span></div><div class="flex gap-3 text-xs"><b>Sell ${money(o.price)}</b><b class="text-amber-300">Cost ${money(o.cost)}</b></div>${o.status==='pending'?`<input data-note="${esc(o.id)}" placeholder="Review note"><div class="flex gap-2"><button class="btn green flex-1" data-order="approved" data-id="${esc(o.id)}">Approve</button><button class="btn red flex-1" data-order="rejected" data-id="${esc(o.id)}">Reject & Refund</button></div>`:''}${o.status==='approved'?`<input data-completion="${esc(o.id)}" placeholder="Completion note"><button class="btn primary w-full" data-complete="${esc(o.id)}">Mark Completed</button>`:''}</article>`).join('')||'<p class="muted">Order မရှိပါ။</p>';
+
+  renderPagination('orderPagination',orderPage,filtered.length,p=>{orderPage=p;renderOrders()});
+}
+                          
   function renderDeposits(){
   const q=$('depositSearch').value.toLowerCase();
   const status=$('depositStatus').value;
