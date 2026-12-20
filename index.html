@@ -198,7 +198,13 @@ input, textarea, select {
   </div>
 
   <div id="salesChart" class="flex h-44 items-end gap-2 border-b border-indigo-400/20 pb-2"></div>
-  </section> <nav class="flex gap-2 overflow-x-auto"><button class="tab active" data-view="orders">Orders</button><button class="tab" data-view="deposits">Deposits</button><button class="tab" data-view="wallet">Wallet</button><button class="tab" data-view="prices">Price Overview</button></nav><section id="view-orders" class="view space-y-3"><div class="flex flex-wrap items-center justify-between gap-2"><h2 class="font-black">Orders</h2><input id="orderSearch" class="max-w-xs" placeholder="UID / Player / Package"></div>
+  </section> <nav class="flex gap-2 overflow-x-auto"><button class="tab active" data-view="orders">Orders</button><button class="tab" data-view="deposits">Deposits</button><button class="tab" data-view="wallet">Wallet</button><button class="tab" data-view="prices">Price Overview</button></nav><section id="view-orders" class="view space-y-3"><div class="flex flex-wrap items-center justify-between gap-2">
+  <h2 class="font-black">Orders</h2>
+  <div class="flex flex-wrap gap-2">
+    <input id="orderSearch" class="max-w-xs" placeholder="UID / Player / Package">
+    <button id="exportOrders" class="btn soft">Export CSV</button>
+  </div>
+</div>
  <select id="orderStatus" class="w-full">
   <option value="">All Orders</option>
   <option value="pending">Pending</option>
@@ -208,7 +214,10 @@ input, textarea, select {
  </select>   <div id="orders" class="grid gap-2 md:grid-cols-2"></div>
 <div id="orderPagination" class="flex items-center justify-between gap-2"></div>
   </section><section id="view-deposits" class="view hide space-y-3">
+<div class="flex justify-between items-center gap-2">
   <h2 class="font-black">KPay / WavePay Deposits</h2>
+  <button id="exportDeposits" class="btn soft">Export CSV</button>
+</div>
 
   <input id="depositSearch" class="w-full" placeholder="UID / Transaction ID / Payment Method">
 
