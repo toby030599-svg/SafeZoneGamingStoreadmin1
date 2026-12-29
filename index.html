@@ -295,12 +295,13 @@ const UI_TRANSLATIONS={
 function applyFullLanguage(){document.querySelectorAll('[data-en][data-mm]').forEach(el=>{const v=el.getAttribute(currentLang==='mm'?'data-mm':'data-en');if(v!==null)el.textContent=v});document.querySelectorAll('h1,h2,h3,p,label,small,button,option').forEach(el=>{if(el.children.length)return;const raw=(el.textContent||'').trim(),pair=UI_TRANSLATIONS[raw];if(pair)el.textContent=pair[currentLang==='mm'?1:0]});document.querySelectorAll('input[placeholder],textarea[placeholder]').forEach(el=>{if(!el.dataset.placeholderEn)el.dataset.placeholderEn=el.placeholder;const pair=UI_TRANSLATIONS[el.dataset.placeholderEn];if(pair)el.placeholder=pair[currentLang==='mm'?1:0]})}
 function applyLanguage(){document.documentElement.lang=currentLang==='mm'?'my':'en';document.querySelectorAll('[data-en][data-mm]').forEach(el=>{const v=el.getAttribute(currentLang==='mm'?'data-mm':'data-en');if(v!==null)el.textContent=v});$('langToggle').textContent=currentLang==='en'?'မြန်မာ':'English';applyFullLanguage();} $('langToggle').onclick=()=>{currentLang=currentLang==='en'?'mm':'en';applyLanguage()};$('walletHistorySearch')?.addEventListener('input',renderWalletHistory);$('walletHistorySearchFull')?.addEventListener('input',renderWalletHistory);$('auditSearch')?.addEventListener('input',renderAudit);$('closeOrderTimeline')?.addEventListener('click',()=> $('orderTimelineDialog').close());$('runHealthCheck')?.addEventListener('click',runSystemHealthCheck);$('markAllNotificationsRead')?.addEventListener('click',async()=>{try{const items=[...S.orders.filter(x=>x.status==='pending').map(x=>notificationKey('order',x.id)),...S.deposits.filter(x=>x.status==='pending').map(x=>notificationKey('deposit',x.id))];for(const key of items)await markNotificationRead(key);toast('Notifications marked as read');}catch(e){setSystemError(e.message)}});window.addEventListener('online',updateHealthUI);window.addEventListener('offline',updateHealthUI);$('menuToggle').onclick=()=>$('headerMenu').classList.toggle('hide');document.addEventListener('click',e=>{if(!e.target.closest('.menu-wrap'))$('headerMenu')?.classList.add('hide')});
  $('refresh').onclick=async()=>{
-  toast('REFRESH BUTTON WORKING');
+  $('refresh').textContent='BUTTON CLICKED';
   try{
     await load();
-    toast('LOAD SUCCESS');
+    $('refresh').textContent='LOAD SUCCESS';
   }catch(e){
-    toast('LOAD ERROR: '+(e.message||String(e)));
+    $('refresh').textContent='LOAD ERROR';
+    alert(e.message||String(e));
     console.error(e);
   }
 };
