@@ -123,7 +123,10 @@ async function load(){
   fetchAllRows((a,b)=>sb.from('wallets').select('user_id,balance,updated_at').order('updated_at',{ascending:false}).range(a,b),500,5000),
   sb.from('store_config').select('value').eq('key','price_sync').maybeSingle()
  ]);
-
+toast(
+ 'Packages: '+(packages.data?.length??'null')+
+ ' | Error: '+(packages.error?.message||'none')
+);
  if(packages.error)throw packages.error;
 
  S.orders=orders;
