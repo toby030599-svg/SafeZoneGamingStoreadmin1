@@ -131,6 +131,47 @@
       <input id="password" type="password" autocomplete="current-password" placeholder="••••••••" required />
       <button class="btn primary" type="submit" id="loginBtn" data-en="Sign In to Admin 1" data-mm="Admin 1 သို့ ဝင်ရောက်ရန်">Admin 1 သို့ ဝင်ရောက်ရန်</button>
       <div id="loginError" style="color:var(--rose);font-size:12px;text-align:center" role="alert"></div>
+      
+<button id="forgotPasswordBtn" class="btn soft" type="button">
+  Forgot Password?
+</button>
+
+<div id="resetPanel" class="panel hide" style="display:grid;gap:10px">
+  <strong>Admin Password Recovery</strong>
+
+  <label class="muted">Admin Email</label>
+  <input id="resetEmail" type="email" autocomplete="email"
+    placeholder="Admin Gmail" />
+
+  <button id="resetSendBtn" class="btn soft" type="button">
+    Send 6-Digit OTP
+  </button>
+
+  <label class="muted">6-Digit OTP</label>
+  <input id="resetOtp" type="text" inputmode="numeric"
+    maxlength="6" autocomplete="one-time-code"
+    placeholder="000000" />
+
+  <label class="muted">New Password</label>
+  <input id="resetNewPassword" type="password"
+    autocomplete="new-password" placeholder="New password" />
+
+  <label class="muted">Confirm New Password</label>
+  <input id="resetConfirmPassword" type="password"
+    autocomplete="new-password" placeholder="Confirm password" />
+
+  <button id="resetVerifyBtn" class="btn green" type="button">
+    Verify OTP & Set Password
+  </button>
+
+  <div id="resetError" role="alert"
+    style="font-size:12px;text-align:center;color:var(--rose)"></div>
+
+  <button id="resetCloseBtn" class="btn soft" type="button">
+    Back to Login
+  </button>
+</div>
+
     </form>
   </section>
 
@@ -852,6 +893,126 @@
     $('closeOrderTimeline').onclick = () => $('orderTimelineDialog').close();
     $('runHealthCheck').onclick = () => load().then(() => toast(L('Health check complete', 'စစ်ဆေးပြီးပါပြီ'))).catch(e => setSystemError(e.message));
     $('refresh').onclick = () => load().then(() => toast(L('Refreshed', 'အချက်အလက်အသစ် ရယူပြီး'))).catch(e => setSystemError(e.message));
+ 
+// Admin 1 Password Recovery - OTP
+$('forgotPasswordBtn').onclick = () => {
+  $('resetPanel').classList.remove('hide');
+  $('resetError').textContent = '';
+  $('resetEmail').value = $('email').value.trim();
+};
+
+$('resetCloseBtn').onclick = () => {
+  $('resetPanel').classList.add('hide');
+  $('resetError').textContent = '';
+};
+
+$('resetSendBtn').onclick = async () => {
+  const email = $('resetEmail').value.trim().toLowerCase();
+  $('resetError').textContent = '';
+
+  if (!email) {
+    $('resetError').textContent = 'Enter your Admin email.';
+    return;
+  }
+
+  $('resetSendBtn').disabled = true;
+
+  try {
+    const { error } = await sb.auth.resetPasswordForEmail(email);
+
+    if (error) throw error;
+
+    $('resetError').style.color = 'var(--emerald)';
+    $('resetError').textContent =
+      'OTP sent. Check your Gmail inbox.';
+  } catch (err) {
+    $('resetError').style.color = 'var(--rose)';
+    $('resetError').textContent = err.message;
+  } finally {
+    $('resetSendBtn').disabled = false;
+  }
+};
+
+$('resetVerifyBtn').onclick = async () => {
+  const email = $('resetEmail').value.trim().toLowerCase();
+  const token = $('resetOtp').value.trim();
+  const password = $('resetNewPassword').value;
+  const confirmPassword = $('resetConfirmPassword').value;
+
+  $('resetError').style.color = 'var(--rose)';
+  $('resetError').textContent = '';
+
+  if (!email || !/^\d{6}$/.test(token)) {
+    $('resetError').textContent = 'Enter the correct 6-digit OTP.';
+    return;
+  }
+
+  if (password.length < 8) {
+    $('resetError').textContent =
+      'Password must contain at least 8 characters.';
+    return;
+  }
+
+  if (password !== confirmPassword) {
+    $('resetError').textContent = 'Passwords do not match.';
+    return;
+  }
+
+  $('resetVerifyBtn').disabled = true;
+
+  try {
+    const { data, error } = await sb.auth.verifyOtp({
+      email,
+      token,
+      type: 'recovery'
+    });
+
+    if (error) throw error;
+
+    if (!data.user) throw new Error('Recovery verification failed.');
+
+    const { data: p, error: profileError } = await sb
+      .from('profiles')
+      .select('id,role,status')
+      .eq('id', data.user.id)
+      .single();
+
+    if (profileError) throw profileError;
+
+    if (
+      !p ||
+      !['admin1', 'super_admin'].includes(p.role) ||
+      p.status !== 'active'
+    ) {
+      await sb.auth.signOut();
+      throw new Error('Active Admin 1 account required.');
+    }
+
+    const { error: updateError } = await sb.auth.updateUser({
+      password
+    });
+
+    if (updateError) throw updateError;
+
+    await sb.auth.signOut();
+
+    $('resetError').style.color = 'var(--emerald)';
+    $('resetError').textContent =
+      'Password updated successfully. Return to login.';
+
+    $('password').value = '';
+    $('resetNewPassword').value = '';
+    $('resetConfirmPassword').value = '';
+    $('resetOtp').value = '';
+
+  } catch (err) {
+    $('resetError').style.color = 'var(--rose)';
+    $('resetError').textContent = err.message;
+  } finally {
+    $('resetVerifyBtn').disabled = false;
+  }
+};
+
     $('loginForm').onsubmit = async e => {
       e.preventDefault(); $('loginError').textContent = '';
       const { error } = await sb.auth.signInWithPassword({ email: $('email').value.trim(), password: $('password').value });
