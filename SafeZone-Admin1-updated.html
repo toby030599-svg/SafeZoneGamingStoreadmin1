@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#090713" />
+  <meta name="color-scheme" content="dark" />
+  <title>SafeZone Admin 1</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root{
+      color-scheme:dark;
+      --bg:#090713;
+      --panel:linear-gradient(155deg,rgba(24,17,46,.97),rgba(14,10,29,.99));
+      --card:#151027;
+      --line:rgba(129,140,248,.26);
+      --muted:#a5a0c4;
+      --text:#f5f3ff;
+      --indigo:#6366f1;
+      --cyan:#22d3ee;
+      --gold:#fbbf24;
+      --emerald:#34d399;
+      --rose:#fb7185;
+      --purple:#a855f7;
+    }
+    *{box-sizing:border-box;min-width:0}
+    html,body{margin:0;max-width:100%;overflow-x:hidden;background:radial-gradient(circle at 50% -10%,#2a1b5c 0%,#100c20 48%,var(--bg) 85%);color:var(--text);font:13px/1.55 "Noto Sans Myanmar","Myanmar Text",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+    .hide{display:none!important}
+    #resetPanel.hide{display:none!important}
+    .muted{color:var(--muted)}
+    .panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:15px;box-shadow:0 12px 30px -12px rgba(0,0,0,.55)}
+    .item{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:13px;transition:border-color .15s}
+    .item:hover{border-color:rgba(165,180,252,.5)}
+    .item.pending{border-left:4px solid var(--gold)}
+    .item.approved,.item.completed{border-left:4px solid var(--emerald)}
+    .item.rejected,.item.cancelled,.item.refunded{border-left:4px solid var(--rose)}
+    input,textarea,select{width:100%;background:#100c20;border:1px solid var(--line);color:var(--text);border-radius:11px;padding:10px 11px;font:inherit;outline:none}
+    input:focus,textarea:focus,select:focus{border-color:#818cf8;box-shadow:0 0 0 3px rgba(99,102,241,.18)}
+    button{cursor:pointer;font:inherit}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:8px 13px;border-radius:11px;border:1px solid transparent;font-size:12px;font-weight:800;color:var(--text);background:#21183d;transition:transform .12s,filter .15s}
+    .btn:active{transform:scale(.97)}
+    .btn:disabled{opacity:.55;cursor:wait}
+    .btn.primary{background:linear-gradient(135deg,#6366f1,#4f46e5);border-color:#818cf8;color:#fff}
+    .btn.soft{background:#21183d;border-color:var(--line);color:#e9e5ff}
+    .btn.green{background:linear-gradient(135deg,#059669,#047857);color:#fff}
+    .btn.red{background:linear-gradient(135deg,#e11d48,#be123c);color:#fff}
+    .btn.copy{min-height:26px;padding:3px 8px;font-size:10px;border-radius:8px;background:rgba(34,211,238,.12);border-color:rgba(34,211,238,.35);color:var(--cyan)}
+    .pill{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;font-size:10px;font-weight:850;text-transform:uppercase;background:#312653;color:#ddd6fe;border:1px solid rgba(129,140,248,.28)}
+    .pill.status-pending{background:rgba(251,191,36,.15);color:var(--gold);border-color:rgba(251,191,36,.35)}
+    .pill.status-approved,.pill.status-completed{background:rgba(52,211,153,.15);color:var(--emerald);border-color:rgba(52,211,153,.35)}
+    .pill.status-rejected,.pill.status-refunded,.pill.status-cancelled{background:rgba(251,113,133,.15);color:var(--rose);border-color:rgba(251,113,133,.35)}
+
+    /* Login */
+    .login-wrap{min-height:100dvh;display:grid;place-items:center;padding:18px}
+    .login-card{width:100%;max-width:390px;padding:24px;border-radius:22px;position:relative;overflow:hidden}
+    .login-card::before{content:"";position:absolute;inset:0 0 auto;height:4px;background:linear-gradient(90deg,var(--indigo),var(--cyan),var(--purple))}
+    .logo-box{
+  width:76px;
+  height:76px;
+  border-radius:50%;
+  display:block;
+  object-fit:cover;
+  flex:none;
+  margin:0 auto 10px;
+  border:2px solid rgba(245,215,123,.65);
+  box-shadow:0 0 18px rgba(139,92,246,.35);
+}
+    .brand-title{font-size:18px;font-weight:950;letter-spacing:.04em;text-align:center}
+    .brand-tag{font-size:10px;color:var(--muted);text-align:center;margin:4px 0 18px;letter-spacing:.06em}
+
+    /* Topbar & layout */
+    .topbar{position:sticky;top:0;z-index:50;background:rgba(12,9,24,.95);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+    .topbar-inner{max-width:1100px;margin:0 auto;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .brand-row{display:flex;align-items:center;gap:10px}
+    .logo-sm{
+  width:48px;
+  height:48px;
+  border-radius:50%;
+  display:block;
+  object-fit:cover;
+  flex:none;
+  border:2px solid rgba(245,215,123,.65);
+  box-shadow:0 0 12px rgba(139,92,246,.3);
+}
+    .header-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+    .who{font-size:11px;color:var(--muted);max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .menu-wrap{position:relative}
+    .header-menu{position:absolute;right:0;top:calc(100% + 8px);width:190px;padding:6px;border-radius:14px;background:#17112e;border:1px solid var(--line);box-shadow:0 16px 36px #000a;z-index:80;display:grid;gap:4px}
+    .header-menu button{justify-content:flex-start;width:100%;background:transparent;border:0}
+    .header-menu button:hover{background:#281d4a}
+
+    main{max-width:1100px;margin:0 auto;padding:14px 14px calc(98px + env(safe-area-inset-bottom))}
+    .welcome{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(120deg,rgba(46,29,98,.85),rgba(18,13,38,.96) 65%,rgba(34,211,238,.16))}
+    .welcome h1{margin:2px 0;font-size:18px;font-weight:950}
+    .live-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:rgba(6,78,59,.45);border:1px solid rgba(52,211,153,.4);color:var(--emerald);font-size:10px;font-weight:900;white-space:nowrap}
+    .live-chip i{width:7px;height:7px;border-radius:50%;background:var(--emerald);box-shadow:0 0 8px var(--emerald)}
+
+    .stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}
+    @media(min-width:760px){.stats-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+    .stat-card{padding:12px;border-radius:16px;border:1px solid var(--line);background:var(--panel)}
+    .stat-label{font-size:10px;color:var(--muted);font-weight:800}
+    .stat-value{display:block;margin-top:6px;font-size:clamp(15px,2.2vw,20px);font-weight:950;font-variant-numeric:tabular-nums}
+    .stat-card.cost .stat-value{color:var(--gold)}
+    .stat-card.profit .stat-value{color:var(--emerald)}
+    .stat-card.orders .stat-value{color:var(--cyan)}
+    .stat-card.deposits .stat-value{color:var(--purple)}
+
+    .section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 10px}
+    .section-head h2{margin:0;font-size:15px;font-weight:950}
+    .section-head p{margin:2px 0 0;font-size:11px;color:var(--muted)}
+    .grid-2{display:grid;gap:10px}
+    @media(min-width:760px){.grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    .grid-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
+    @media(min-width:760px){.grid-tools{grid-template-columns:2fr 1fr 1fr 1fr auto}}
+    .orders-counts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+    .orders-counts span{font-size:10px;font-weight:800;padding:4px 8px;border-radius:8px;background:rgba(99,102,241,.14);color:#c7d2fe;border:1px solid var(--line)}
+
+    .report-bar{height:7px;border-radius:99px;background:#312653;overflow:hidden;margin-top:6px}
+    .report-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--emerald))}
+    .finance-trend{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;height:130px;padding-top:10px}
+    .finance-day{display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+    .finance-bars{display:flex;align-items:flex-end;gap:3px;height:80px;width:100%;justify-content:center}
+    .finance-bar{display:block;width:10px;border-radius:5px 5px 0 0;background:var(--cyan)}
+    .finance-bar.profit{background:var(--emerald)}
+    .health-row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid rgba(129,140,248,.14);font-size:12px}
+
+    /* Bottom navigation dock - responsive */
+.dock{
+  position:fixed;
+  left:50%;
+  bottom:calc(10px + env(safe-area-inset-bottom));
+  transform:translateX(-50%);
+  width:min(calc(100% - 16px),780px);
+  z-index:70;
+  display:flex;
+  gap:5px;
+  padding:6px;
+  border-radius:20px;
+  background:rgba(13,10,27,.96);
+  backdrop-filter:blur(18px);
+  border:1px solid rgba(145,135,255,.36);
+  box-shadow:0 12px 32px rgba(0,0,0,.55);
+  overflow-x:auto;
+  scrollbar-width:none;
+}
+.dock::-webkit-scrollbar{display:none}
+
+.dock .tab{
+  position:relative;
+  flex:1 0 78px;
+  min-width:72px;
+  min-height:60px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  padding:6px 5px;
+  border-radius:13px;
+  border:1px solid transparent;
+  background:transparent;
+  color:var(--muted);
+  font-size:11px;
+  font-weight:800;
+  white-space:normal;
+  line-height:1.25;
+  text-align:center;
+}
+
+.dock .tab.active{
+  background:linear-gradient(145deg,#5548df,#3730a3);
+  border-color:#a5b4fc;
+  color:#fff;
+}
+
+.dock .tab .nav-icon{
+  font-size:20px;
+  line-height:1;
+  display:block;
+}
+
+.dock .tab span:not(.badge-count){
+  overflow-wrap:anywhere;
+}
+
+.badge-count{
+  position:absolute;
+  top:2px;
+  right:3px;
+  min-width:18px;
+  height:18px;
+  padding:0 5px;
+  border-radius:999px;
+  background:var(--rose);
+  color:#fff;
+  font-size:10px;
+  font-weight:900;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:0 0 8px rgba(251,113,133,.55);
+}
+
+@media(max-width:420px){
+  .dock .tab{
+    flex-basis:72px;
+    min-width:68px;
+    font-size:10px;
+    padding:6px 3px;
+  }
+  .dock .tab .nav-icon{
+    font-size:19px;
+  }
+}
+
+    .sz-dialog{width:min(calc(100% - 24px),500px);border:1px solid var(--line);border-radius:18px;background:#140f28;color:var(--text);padding:16px}
+    .sz-dialog::backdrop{background:rgba(0,0,0,.7)}
+    .timeline-entry{padding:9px 11px;border-radius:12px;background:#1d1638;border:1px solid var(--line);margin-bottom:8px}
+    #toast{position:fixed;bottom:86px;left:50%;transform:translateX(-50%);z-index:120;max-width:calc(100vw - 24px);padding:10px 15px;border-radius:12px;background:#21183d;border:1px solid rgba(129,140,248,.4);font-size:12px;font-weight:800;box-shadow:0 10px 26px #000a;text-align:center}
+
+    /* SafeZone Admin1 responsive card layout */
+    .item,
+    .item *{
+      min-width:0;
+      box-sizing:border-box;
+    }
+
+    .item{
+      overflow:hidden;
+      overflow-wrap:anywhere;
+    }
+
+    .item button{
+      max-width:100%;
+    }
+
+    .item [data-copy]{
+      flex:0 0 auto;
+      white-space:nowrap;
+    }
+
+    .item .pill{
+      flex:0 0 auto;
+    }
+
+    .item b,
+    .item span,
+    .item small{
+      overflow-wrap:anywhere;
+    }
+
+    .item input{
+      width:100%;
+      min-width:0;
+    }
+
+    .health-row{
+      min-width:0;
+    }
+
+    .health-row > span{
+      min-width:0;
+      overflow-wrap:anywhere;
+    }
+
+    @media(max-width:480px){
+      .item{
+        padding:12px;
+        gap:9px;
+      }
+
+      .item button{
+        min-height:34px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Login Gate -->
+  <section id="login" class="login-wrap">
+    <form id="loginForm" class="panel login-card" style="display:grid;gap:11px">
+      <img
+  class="logo-box"
+  src="https://raw.githubusercontent.com/toby030599-svg/SafeZoneGamingStoreadmin1/refs/heads/main/SZam1.jpg"
+  alt="SafeZone Admin 1 Logo"
+  onerror="this.style.display='none'"
+/>
+      <div class="brand-title">SAFEZONE GAMING &amp; MOBILE STORE</div>
+      <div class="brand-tag">GAMING TOP-UP PORTAL — Diamond &amp; UC — 24/7 Instant Recharge</div>
+      <label class="muted" style="font-size:11px;font-weight:800" data-en="Admin 1 Email" data-mm="Admin 1 အီးမေးလ်">Admin 1 အီးမေးလ်</label>
+      <input id="email" type="email" autocomplete="username" placeholder="admin1@example.com" required />
+      <label class="muted" style="font-size:11px;font-weight:800" data-en="Password" data-mm="စကားဝှက်">စကားဝှက်</label>
+      <input id="password" type="password" autocomplete="current-password" placeholder="••••••••" required />
+      <button class="btn primary" type="submit" id="loginBtn" data-en="Sign In to Admin 1" data-mm="Admin 1 သို့ ဝင်ရောက်ရန်">Admin 1 သို့ ဝင်ရောက်ရန်</button>
+      <div id="loginError" style="color:var(--rose);font-size:12px;text-align:center" role="alert"></div>
+      
+<button id="forgotPasswordBtn" class="btn soft" type="button" data-en="Forgot Password?" data-mm="စကားဝှက်မေ့နေပါသလား?">
+  Forgot Password?
+</button>
+
+<div id="resetPanel" class="panel hide" style="display:grid;gap:10px">
+  <strong data-en="Admin Password Recovery" data-mm="Admin စကားဝှက်ပြန်လည်ရယူခြင်း">Admin Password Recovery</strong>
+
+  <label class="muted" data-en="Admin Email" data-mm="Admin အီးမေးလ်">Admin Email</label>
+  <input id="resetEmail" type="email" autocomplete="email"
+    placeholder="Admin Gmail" data-en-ph="Admin Gmail" data-mm-ph="Admin Gmail လိပ်စာ" />
+
+  <button id="resetSendBtn" class="btn soft" type="button" data-en="Send 6-Digit OTP" data-mm="ဂဏန်း ၆ လုံး OTP ပို့ရန်">
+    Send 6-Digit OTP
+  </button>
+
+  <label class="muted" data-en="6-Digit OTP" data-mm="ဂဏန်း ၆ လုံး OTP">6-Digit OTP</label>
+  <input id="resetOtp" type="text" inputmode="numeric"
+    maxlength="6" autocomplete="one-time-code"
+    placeholder="000000" data-en-ph="000000" data-mm-ph="000000" />
+
+  <label class="muted" data-en="New Password" data-mm="စကားဝှက်အသစ်">New Password</label>
+  <input id="resetNewPassword" type="password"
+    autocomplete="new-password" placeholder="New password" data-en-ph="New password" data-mm-ph="စကားဝှက်အသစ်" />
+
+  <label class="muted" data-en="Confirm New Password" data-mm="စကားဝှက်အသစ် အတည်ပြုရန်">Confirm New Password</label>
+  <input id="resetConfirmPassword" type="password"
+    autocomplete="new-password" placeholder="Confirm password" data-en-ph="Confirm password" data-mm-ph="စကားဝှက်အသစ် ပြန်ရိုက်ပါ" />
+
+  <button id="resetVerifyBtn" class="btn green" type="button" data-en="Verify OTP & Set Password" data-mm="OTP စစ်ပြီး စကားဝှက်အသစ်သတ်မှတ်ရန်">
+    Verify OTP & Set Password
+  </button>
+
+  <div id="resetError" role="alert"
+    style="font-size:12px;text-align:center;color:var(--rose)"></div>
+
+  <button id="resetCloseBtn" class="btn soft" type="button" data-en="Back to Login" data-mm="Login သို့ ပြန်သွားရန်">
+    Back to Login
+  </button>
+</div>
+
+    </form>
+  </section>
+
+  <!-- Main App -->
+  <div id="app" class="hide">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand-row">
+          <img
+  class="logo-sm"
+  src="https://raw.githubusercontent.com/toby030599-svg/SafeZoneGamingStoreadmin1/refs/heads/main/SZam1.jpg"
+  alt="SafeZone Admin 1 Logo"
+  onerror="this.style.display='none'"
+/>
+          <div>
+            <div style="font-weight:950;font-size:13px;letter-spacing:.04em">SAFEZONE <span style="color:var(--cyan)">ADMIN 1</span></div>
+            <div class="muted" style="font-size:9px">Diamond &amp; UC — 24/7 Instant Recharge</div>
+          </div>
+        </div>
+        <div class="header-actions">
+          <span id="who" class="who"></span>
+          <button id="soundToggle" class="btn soft" type="button" title="Sound">🔕</button>
+          <button id="langToggle" class="btn soft" type="button">English</button>
+          <button id="refresh" class="btn soft" type="button">↻</button>
+          <div class="menu-wrap">
+            <button id="menuToggle" class="btn primary" type="button">☰</button>
+            <div id="headerMenu" class="header-menu hide">
+              <button type="button" data-go="reports">📊 <span data-en="Finance Reports" data-mm="ငွေကြေးအစီရင်ခံစာ">ငွေကြေးအစီရင်ခံစာ</span></button>
+              <button type="button" data-go="audit">⌕ <span data-en="Audit Log" data-mm="Audit မှတ်တမ်း">Audit မှတ်တမ်း</span></button>
+              <button type="button" data-go="system">◉ <span data-en="System Health" data-mm="စနစ်ကျန်းမာရေး">စနစ်ကျန်းမာရေး</span></button>
+              <button type="button" id="logout" style="color:var(--rose)">⎋ <span data-en="Logout" data-mm="ထွက်မည်">ထွက်မည်</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="welcome">
+        <div>
+          <div style="font-size:9px;font-weight:900;letter-spacing:.18em;color:var(--cyan)">ADMIN 1 OPERATIONS</div>
+          <h1 data-en="Admin Dashboard" data-mm="Admin ပင်မစာမျက်နှာ">Admin ပင်မစာမျက်နှာ</h1>
+          <p class="muted" style="margin:0;font-size:11px" data-en="Orders, deposits, wallet ledger & Google Sheet prices" data-mm="အော်ဒါ၊ ငွေသွင်းမှု၊ Wallet နှင့် Google Sheet ဈေးနှုန်းများ">အော်ဒါ၊ ငွေသွင်းမှု၊ Wallet နှင့် Google Sheet ဈေးနှုန်းများ</p>
+        </div>
+        <div class="live-chip"><i></i><span id="healthRealtimeTop">LIVE</span></div>
+      </section>
+
+      <section class="stats-grid">
+        <div class="stat-card"><div class="stat-label" data-en="Completed Sales" data-mm="ရောင်းအားစုစုပေါင်း">ရောင်းအားစုစုပေါင်း</div><b id="revenue" class="stat-value">0 Ks</b></div>
+        <div class="stat-card cost"><div class="stat-label" data-en="Cost" data-mm="အရင်း">အရင်း</div><b id="cost" class="stat-value">0 Ks</b></div>
+        <div class="stat-card profit"><div class="stat-label" data-en="Profit" data-mm="အမြတ်">အမြတ်</div><b id="profit" class="stat-value">0 Ks</b></div>
+        <div class="stat-card orders"><div class="stat-label" data-en="Pending Orders" data-mm="စောင့်ဆိုင်းအော်ဒါ">စောင့်ဆိုင်းအော်ဒါ</div><b id="pendingOrders" class="stat-value">0</b></div>
+        <div class="stat-card deposits"><div class="stat-label" data-en="Pending Deposits" data-mm="စောင့်ဆိုင်းငွေသွင်းမှု">စောင့်ဆိုင်းငွေသွင်းမှု</div><b id="pendingDeposits" class="stat-value">0</b></div>
+      </section>
+
+      <!-- Orders View -->
+      <section id="view-orders" class="view">
+        <div class="section-head">
+          <div>
+            <h2 data-en="Orders Management" data-mm="အော်ဒါ စီမံခန့်ခွဲမှု">အော်ဒါ စီမံခန့်ခွဲမှု</h2>
+            <p data-en="Review, approve, reject or complete customer orders" data-mm="Customer အော်ဒါများကို စစ်ဆေးအတည်ပြု / ပယ်ဖျက် / ပြီးဆုံးရန်">Customer အော်ဒါများကို စစ်ဆေးအတည်ပြု / ပယ်ဖျက် / ပြီးဆုံးရန်</p>
+          </div>
+        </div>
+        <div class="grid-tools">
+          <input id="orderSearch" placeholder="Order ID / UID / Player / Package" />
+          <select id="orderStatusFilter">
+            <option value="">All Status</option>
+            <option value="pending">Pending</option>
+            <option value="approved">Approved</option>
+            <option value="completed">Completed</option>
+            <option value="rejected">Rejected</option>
+          </select>
+          <select id="orderGameFilter"><option value="">All Games</option></select>
+          <select id="orderSort">
+            <option value="newest">Newest</option>
+            <option value="oldest">Oldest</option>
+            <option value="high">Price High</option>
+            <option value="low">Price Low</option>
+          </select>
+          <button id="ordersReset" class="btn soft" type="button">Reset</button>
+        </div>
+        <div id="ordersCounts" class="orders-counts"></div>
+        <div id="orders" class="grid-2"></div>
+      </section>
+
+      <!-- Deposits View -->
+      <section id="view-deposits" class="view hide">
+        <div class="section-head">
+          <div>
+            <h2 data-en="Deposit Management" data-mm="KPay / WavePay ငွေသွင်းမှုများ">KPay / WavePay ငွေသွင်းမှုများ</h2>
+            <p data-en="Verify payment slip and prevent duplicate approval" data-mm="ငွေလွှဲ Slip စစ်ဆေးပြီး နှစ်ခါထပ်မဖြစ်အောင် အတည်ပြုရန်">ငွေလွှဲ Slip စစ်ဆေးပြီး နှစ်ခါထပ်မဖြစ်အောင် အတည်ပြုရန်</p>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-bottom:10px">
+          <input id="depositSearch" placeholder="Deposit ID / UID / TX ID / Method" />
+          <select id="depositStatusFilter">
+            <option value="">All Status</option>
+            <option value="pending">Pending</option>
+            <option value="approved">Approved</option>
+            <option value="rejected">Rejected</option>
+          </select>
+        </div>
+        <div id="deposits" class="grid-2"></div>
+      </section>
+
+      <!-- Wallet View -->
+      <section id="view-wallet" class="view hide" style="display:grid;gap:12px">
+        <div class="panel">
+          <div class="section-head">
+            <div>
+              <h2 data-en="Wallet Adjustment" data-mm="Wallet ငွေပြင်ဆင်ရန်">Wallet ငွေပြင်ဆင်ရန်</h2>
+              <p data-en="Uses secure admin_adjust_wallet RPC with ledger record" data-mm="admin_adjust_wallet RPC ဖြင့် မှတ်တမ်းတင်ပြီး ပြင်ဆင်မည်">admin_adjust_wallet RPC ဖြင့် မှတ်တမ်းတင်ပြီး ပြင်ဆင်မည်</p>
+            </div>
+          </div>
+          <form id="walletForm" class="grid-2" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">
+            <input id="walletUid" placeholder="Customer UID" data-en-ph="Customer UID" data-mm-ph="Customer UID" required />
+            <input id="walletAmount" type="number" step="0.01" placeholder="Amount (+ / -)" data-en-ph="Amount (+ / -)" data-mm-ph="ငွေပမာဏ (+ / -)" required />
+            <input id="walletNote" placeholder="Reason / မှတ်ချက် (required)" data-en-ph="Reason (required)" data-mm-ph="မှတ်ချက် (မဖြစ်မနေဖြည့်ပါ)" required />
+            <button class="btn primary" type="submit" data-en="Apply Adjustment" data-mm="အသုံးပြုရန်">အသုံးပြုရန်</button>
+          </form>
+        </div>
+        <div class="panel">
+          <div class="section-head"><div><h2 data-en="Recent Wallet Balances" data-mm="လတ်တလော Wallet လက်ကျန်များ">လတ်တလော Wallet လက်ကျန်များ</h2></div></div>
+          <div id="wallets"></div>
+        </div>
+        <div class="panel">
+          <div class="section-head"><div><h2 data-en="Wallet Transaction Ledger" data-mm="Wallet ငွေဝင်/ငွေထွက် မှတ်တမ်း">Wallet ငွေဝင်/ငွေထွက် မှတ်တမ်း</h2></div></div>
+          <input id="walletHistorySearch" placeholder="Search UID / Transaction ID / Reason" style="margin-bottom:10px" />
+          <div id="walletHistoryList" class="grid-2"></div>
+        </div>
+      </section>
+
+      <!-- Reports View -->
+      <section id="view-reports" class="view hide">
+        <div class="panel">
+          <div class="section-head">
+            <div>
+              <h2 data-en="Finance Reports" data-mm="ငွေကြေးအစီရင်ခံစာ">ငွေကြေးအစီရင်ခံစာ</h2>
+              <p data-en="Completed orders sales, cost & profit" data-mm="ပြီးဆုံးပြီးသော အော်ဒါများ၏ ရောင်းအား၊ အရင်းနှင့် အမြတ်">ပြီးဆုံးပြီးသော အော်ဒါများ၏ ရောင်းအား၊ အရင်းနှင့် အမြတ်</p>
+            </div>
+            <button id="exportCsv" class="btn primary" type="button">⇩ CSV</button>
+          </div>
+          <select id="reportRange" style="max-width:200px;margin-bottom:10px">
+            <option value="today">Today</option>
+            <option value="7">Last 7 days</option>
+            <option value="30">Last 30 days</option>
+            <option value="all">All loaded</option>
+          </select>
+          <div class="stats-grid" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))">
+            <div class="stat-card"><div class="stat-label">Sales</div><b id="rSales" class="stat-value">0 Ks</b></div>
+            <div class="stat-card cost"><div class="stat-label">Cost</div><b id="rCost" class="stat-value">0 Ks</b></div>
+            <div class="stat-card profit"><div class="stat-label">Profit</div><b id="rProfit" class="stat-value">0 Ks</b></div>
+            <div class="stat-card orders"><div class="stat-label">Completed</div><b id="rCount" class="stat-value">0</b></div>
+          </div>
+          <div id="gameBreakdown" class="grid-2" style="margin-top:10px"></div>
+          <h3 style="margin:16px 0 4px;font-size:13px" data-en="7-Day Sales & Profit Trend" data-mm="၇ ရက်စာ ရောင်းအားနှင့် အမြတ်">၇ ရက်စာ ရောင်းအားနှင့် အမြတ်</h3>
+          <div id="financeTrend" class="finance-trend"></div>
+        </div>
+      </section>
+
+      <!-- Prices View -->
+      <section id="view-prices" class="view hide">
+        <div class="panel" style="margin-bottom:10px">
+          <div class="section-head">
+            <div>
+              <h2 data-en="Google Sheet Prices (Read-Only)" data-mm="Google Sheet ဈေးနှုန်းများ (ကြည့်ရှုရန်သာ)">Google Sheet ဈေးနှုန်းများ (ကြည့်ရှုရန်သာ)</h2>
+              <p id="syncInfo">Loading…</p>
+            </div>
+          </div>
+          <p style="margin:4px 0 0;font-size:11px;color:var(--gold)" data-en="Selling prices are managed exclusively via Google Sheet sync." data-mm="ရောင်းဈေးများကို Google Sheet sync မှသာ ပြောင်းလဲပါမည်။">ရောင်းဈေးများကို Google Sheet sync မှသာ ပြောင်းလဲပါမည်။</p>
+        </div>
+        <div id="packages" class="grid-2"></div>
+      </section>
+
+      <!-- Audit View -->
+      <section id="view-audit" class="view hide">
+        <div class="section-head">
+          <div>
+            <h2 data-en="Admin Audit Log" data-mm="Admin Audit မှတ်တမ်း">Admin Audit မှတ်တမ်း</h2>
+            <p data-en="Database-recorded order, deposit & wallet actions" data-mm="Database မှ မှတ်တမ်းတင်ထားသော လုပ်ဆောင်ချက်များ">Database မှ မှတ်တမ်းတင်ထားသော လုပ်ဆောင်ချက်များ</p>
+          </div>
+        </div>
+        <input id="auditSearch" placeholder="Search actor / action / entity / UID" data-en-ph="Search actor / action / entity / UID" data-mm-ph="လုပ်ဆောင်သူ / လုပ်ဆောင်ချက် / Entity / UID ရှာရန်" style="margin-bottom:10px" />
+        <div id="auditList" class="grid-2"></div>
+      </section>
+
+      <!-- System Health View -->
+      <section id="view-system" class="view hide">
+        <div class="panel">
+          <div class="section-head"><div><h2 data-en="System Health" data-mm="စနစ်ကျန်းမာရေး">စနစ်ကျန်းမာရေး</h2></div><button id="runHealthCheck" class="btn primary" type="button" data-en="Check" data-mm="စစ်ဆေးရန်">Check</button></div>
+          <div class="health-row"><span data-en="Network" data-mm="ကွန်ရက်">Network</span><b id="healthNetwork">—</b></div>
+          <div class="health-row"><span data-en="Supabase Database" data-mm="Supabase ဒေတာဘေ့စ်">Supabase Database</span><b id="healthDatabase">—</b></div>
+          <div class="health-row"><span data-en="Realtime" data-mm="Realtime ချိတ်ဆက်မှု">Realtime</span><b id="healthRealtime">—</b></div>
+          <div class="health-row"><span data-en="Last Loaded" data-mm="နောက်ဆုံးရယူချိန်">Last Loaded</span><b id="healthLastLoad">—</b></div>
+          <div class="health-row"><span data-en="Price Sheet Sync" data-mm="ဈေးနှုန်း Sheet Sync">Price Sheet Sync</span><b id="healthPriceSync">—</b></div>
+          <div class="health-row"><span data-en="Last Error" data-mm="နောက်ဆုံးအမှား">Last Error</span><b id="healthLastError">None</b></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Dock with Auto-Clearing Unread Badges -->
+    <nav class="dock" aria-label="Admin 1 Navigation">
+      <button class="tab active" data-view="orders" type="button"><span class="nav-icon">📦</span><span data-en="Orders" data-mm="အော်ဒါ">အော်ဒါ</span><span id="badge-orders" class="badge-count hide">0</span></button>
+      <button class="tab" data-view="deposits" type="button"><span class="nav-icon">💳</span><span data-en="Deposits" data-mm="ငွေသွင်း">ငွေသွင်း</span><span id="badge-deposits" class="badge-count hide">0</span></button>
+      <button class="tab" data-view="wallet" type="button"><span class="nav-icon">🪙</span><span data-en="Wallet" data-mm="Wallet">Wallet</span><span id="badge-wallet" class="badge-count hide">0</span></button>
+      <button class="tab" data-view="reports" type="button"><span class="nav-icon">📊</span><span data-en="Reports" data-mm="အစီရင်ခံ">အစီရင်ခံ</span></button>
+      <button class="tab" data-view="prices" type="button"><span class="nav-icon">🏷️</span><span data-en="Prices" data-mm="ဈေးနှုန်း">ဈေးနှုန်း</span></button>
+      <button class="tab" data-view="audit" type="button"><span class="nav-icon">⌕</span><span data-en="Audit" data-mm="Audit">Audit</span></button>
+    </nav>
+  </div>
+
+  <dialog id="orderTimelineDialog" class="sz-dialog">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">
+      <h3 id="orderTimelineTitle" style="margin:0;font-size:14px">Order Timeline</h3>
+      <button id="closeOrderTimeline" class="btn soft" type="button">Close</button>
+    </div>
+    <div id="orderTimelineBody"></div>
+  </dialog>
+
+  <div id="toast" class="hide"></div>
+
+  <script>
+    const SUPABASE_URL = 'https://czxrvgeqmrhtvusmqgmd.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_h-rq2DAAldgDvjOd4XHnuA_Lppmm6dg';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const $ = id => document.getElementById(id);
+    const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const money = v => Number(v || 0).toLocaleString('en-US') + ' Ks';
+    const statusClass = s => 'status-' + String(s || '').toLowerCase().replace(/[^a-z0-9_-]/g, '');
+
+    let user = null, profile = null, heartbeat = null, channels = [];
+    let currentLang = 'mm';
+    let soundEnabled = false, lastSuccessfulLoad = null, lastSystemError = '';
+    const realtimeStatuses = {};
+    const loadSectionErrors = { wallet: '', audit: '', price: '' };
+    const S = { orders: [], deposits: [], packages: [], wallets: [], walletTransactions: [], auditLogs: [] };
+
+    // Seen tracking stored per-admin in localStorage for instant auto-clearing badges (no manual Mark as Read)
+    function seenKey(section){ return `sz_a1_seen_${user?.id || 'anon'}_${section}`; }
+    function getSeenSet(section){
+      try { return new Set(JSON.parse(localStorage.getItem(seenKey(section)) || '[]')); }
+      catch { return new Set(); }
+    }
+    function markSectionSeen(section, ids){
+      try {
+        const set = getSeenSet(section);
+        ids.forEach(id => set.add(String(id)));
+        const trimmed = [...set].slice(-2000);
+        localStorage.setItem(seenKey(section), JSON.stringify(trimmed));
+      } catch {}
+    }
+
+    function updateUnreadBadges(){
+      const current = adminNav.current;
+      const pendingOrderIds = S.orders.filter(x => x.status === 'pending').map(x => String(x.id));
+      const pendingDepositIds = S.deposits.filter(x => x.status === 'pending').map(x => String(x.id));
+      const walletTxIds = S.walletTransactions.slice(0, 100).map(x => String(x.id));
+
+      if (current === 'orders') markSectionSeen('orders', pendingOrderIds);
+      if (current === 'deposits') markSectionSeen('deposits', pendingDepositIds);
+      if (current === 'wallet') markSectionSeen('wallet', walletTxIds);
+
+      const seenOrders = getSeenSet('orders');
+      const seenDeposits = getSeenSet('deposits');
+      const seenWallet = getSeenSet('wallet');
+
+      const uOrders = pendingOrderIds.filter(id => !seenOrders.has(id)).length;
+      const uDeposits = pendingDepositIds.filter(id => !seenDeposits.has(id)).length;
+      const uWallet = walletTxIds.filter(id => !seenWallet.has(id)).length;
+
+      const setBadge = (elId, count) => {
+        const el = $(elId);
+        if (!el) return;
+        el.textContent = count > 99 ? '99+' : String(count);
+        el.classList.toggle('hide', count === 0);
+      };
+      setBadge('badge-orders', uOrders);
+      setBadge('badge-deposits', uDeposits);
+      setBadge('badge-wallet', uWallet);
+    }
+
+    function L(en, mm){ return currentLang === 'mm' ? mm : en; }
+    function toast(m){
+      const t = $('toast');
+      t.textContent = m;
+      t.classList.remove('hide');
+      clearTimeout(toast.t);
+      toast.t = setTimeout(() => t.classList.add('hide'), 2800);
+    }
+    function playAlert(){
+      if (!soundEnabled) return;
+      try {
+        const C = window.AudioContext || window.webkitAudioContext;
+        const ctx = new C(), o = ctx.createOscillator(), g = ctx.createGain();
+        o.connect(g); g.connect(ctx.destination);
+        o.frequency.value = 760; g.gain.value = 0.04;
+        o.start(); o.stop(ctx.currentTime + 0.16);
+        o.onended = () => ctx.close();
+      } catch {}
+    }
+
+    function show(on){
+      $('login').classList.toggle('hide', on);
+      $('app').classList.toggle('hide', !on);
+    }
+    function setSystemError(m){
+      lastSystemError = String(m || 'Unknown error');
+      if ($('healthLastError')) $('healthLastError').textContent = lastSystemError;
+      toast(lastSystemError);
+    }
+
+    async function fetchAllRows(makeQuery, pageSize = 500, maxRows = 5000){
+      const out = [];
+      for (let from = 0; from < maxRows; from += pageSize) {
+        const { data, error } = await makeQuery(from, from + pageSize - 1);
+        if (error) throw error;
+        const rows = data || [];
+        out.push(...rows);
+        if (rows.length < pageSize) break;
+      }
+      return out;
+    }
+
+    async function beat(){
+      if (!user) return;
+      await sb.from('admin_presence').upsert({ user_id: user.id, page: 'Admin 1', last_seen_at: new Date().toISOString() }, { onConflict: 'user_id' });
+    }
+
+    async function boot(){
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session) { show(false); return; }
+      user = session.user;
+      const { data: p, error } = await sb.from('profiles').select('id,role,status,display_name,email').eq('id', user.id).single();
+      if (error) throw error;
+      if (!p || !['admin1', 'super_admin'].includes(p.role) || p.status !== 'active') {
+        await sb.auth.signOut();
+        throw Error(L('Active Admin 1 account required.', 'Admin 1 ခွင့်ပြုချက်မရှိပါ။'));
+      }
+      profile = p;
+      $('who').textContent = p.display_name || p.email || 'Admin 1';
+      show(true);
+      await beat();
+      if (heartbeat) clearInterval(heartbeat);
+      heartbeat = setInterval(beat, 30000);
+      await load();
+      subscribe();
+      updateHealthUI();
+    }
+
+    async function load(){
+      const [orders, deposits, packages, wallets, priceSync] = await Promise.all([
+        fetchAllRows((a, b) => sb.from('admin_orders').select('*').order('created_at', { ascending: false }).range(a, b)),
+        fetchAllRows((a, b) => sb.from('deposits').select('*').order('created_at', { ascending: false }).range(a, b)),
+        sb.from('admin_game_packages').select('*').order('game_key').order('sort_order'),
+        fetchAllRows((a, b) => sb.from('wallets').select('user_id,balance,updated_at').order('updated_at', { ascending: false }).range(a, b), 500, 3000),
+        sb.from('store_config').select('value').eq('key', 'price_sync').maybeSingle()
+      ]);
+      if (packages.error) throw packages.error;
+
+      S.orders = orders;
+      S.deposits = deposits;
+      S.packages = packages.data || [];
+      S.wallets = wallets;
+
+      const extras = await Promise.allSettled([
+        fetchAllRows((a, b) => sb.from('wallet_transactions').select('*').order('created_at', { ascending: false }).range(a, b), 500, 3000),
+        sb.from('admin_activity_logs').select('id,actor_id,actor_email,actor_role,action,entity,entity_id,summary,changed_fields,created_at').in('entity', ['orders', 'deposits', 'wallets', 'wallet_transactions']).order('created_at', { ascending: false }).limit(300)
+      ]);
+
+      loadSectionErrors.wallet = '';
+      loadSectionErrors.audit = '';
+      loadSectionErrors.price = priceSync.error ? priceSync.error.message : '';
+
+      if (extras[0].status === 'fulfilled') S.walletTransactions = extras[0].value;
+      else { S.walletTransactions = []; loadSectionErrors.wallet = extras[0].reason?.message || 'Wallet ledger error'; }
+
+      if (extras[1].status === 'fulfilled' && !extras[1].value.error) S.auditLogs = extras[1].value.data || [];
+      else { S.auditLogs = []; loadSectionErrors.audit = extras[1].reason?.message || extras[1].value?.error?.message || 'Audit permission error'; }
+
+      const pd = priceSync.error ? null : priceSync.data?.value;
+      $('syncInfo').textContent = loadSectionErrors.price ? L('Error: ', 'အမှား: ') + loadSectionErrors.price : (pd?.synced_at ? L('Last sync: ', 'နောက်ဆုံး Sync: ') + new Date(pd.synced_at).toLocaleString() : L('No Price Sheet Sync yet', 'Price Sheet Sync မရှိသေးပါ'));
+      $('healthPriceSync').textContent = loadSectionErrors.price ? L('ERROR', 'အမှား') : (pd?.synced_at ? new Date(pd.synced_at).toLocaleString() : L('Not available', 'မရရှိနိုင်သေးပါ'));
+
+      lastSuccessfulLoad = new Date();
+      lastSystemError = Object.values(loadSectionErrors).filter(Boolean).join(' | ');
+      renderAll();
+      updateUnreadBadges();
+      updateHealthUI();
+    }
+
+    function subscribe(){
+      channels.forEach(c => sb.removeChannel(c));
+      channels = [];
+      for (const t of ['orders', 'deposits', 'wallets', 'wallet_transactions', 'game_packages', 'store_config', 'admin_activity_logs']) {
+        const ch = sb.channel('a1-' + t)
+          .on('postgres_changes', { event: '*', schema: 'public', table: t }, payload => {
+            if (payload.eventType === 'INSERT' && (t === 'orders' || t === 'deposits')) playAlert();
+            load().catch(e => setSystemError(e.message));
+          })
+          .subscribe(status => { realtimeStatuses[t] = status; updateHealthUI(); });
+        channels.push(ch);
+      }
+    }
+
+    function updateHealthUI(){
+      $('healthNetwork').textContent = navigator.onLine ? L('Online', 'အွန်လိုင်း') : L('Offline', 'အော့ဖ်လိုင်း');
+      $('healthDatabase').textContent = lastSuccessfulLoad ? L('Connected', 'ချိတ်ဆက်ထားသည်') : L('Not checked', 'မစစ်ဆေးရသေးပါ');
+      const subOk = Object.values(realtimeStatuses).some(x => x === 'SUBSCRIBED');
+      $('healthRealtime').textContent = subOk ? L('Connected', 'ချိတ်ဆက်ထားသည်') : L('Connecting…', 'ချိတ်ဆက်နေသည်…');
+      $('healthRealtimeTop').textContent = subOk ? L('LIVE', 'တိုက်ရိုက်') : L('SYNCING', 'ချိတ်ဆက်နေ');
+      $('healthLastLoad').textContent = lastSuccessfulLoad ? lastSuccessfulLoad.toLocaleString() : '—';
+      $('healthLastError').textContent = lastSystemError || L('None', 'မရှိပါ');
+    }
+
+    function renderAll(){
+      const done = S.orders.filter(x => x.status === 'completed');
+      const rev = done.reduce((a, x) => a + Number(x.price || 0), 0);
+      const cost = done.reduce((a, x) => a + Number(x.cost || 0), 0);
+      $('revenue').textContent = money(rev);
+      $('cost').textContent = money(cost);
+      $('profit').textContent = money(rev - cost);
+      $('pendingOrders').textContent = S.orders.filter(x => x.status === 'pending').length;
+      $('pendingDeposits').textContent = S.deposits.filter(x => x.status === 'pending').length;
+      renderOrders();
+      renderDeposits();
+      renderWallets();
+      renderWalletHistory();
+      renderReports();
+      renderPackages();
+      renderAudit();
+    }
+
+    function renderOrders(){
+      const q = ($('orderSearch')?.value || '').trim().toLowerCase();
+      const status = $('orderStatusFilter')?.value || '';
+      const game = $('orderGameFilter')?.value || '';
+      const sort = $('orderSort')?.value || 'newest';
+      const all = S.orders;
+      const games = [...new Set(all.map(o => o.game).filter(Boolean))].sort();
+      const gf = $('orderGameFilter');
+      if (gf) {
+        const cur = gf.value;
+        gf.innerHTML = `<option value="">${L('All Games', 'ဂိမ်းအားလုံး')}</option>` + games.map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join('');
+        gf.value = games.includes(cur) ? cur : '';
+      }
+      const rows = all.filter(o => {
+        const hay = [o.id, o.user_id, o.game, o.package_name, o.player_id, o.server_id, o.server_key, o.status].join(' ').toLowerCase();
+        return (!q || hay.includes(q)) && (!status || o.status === status) && (!game || o.game === game);
+      }).sort((a, b) => {
+        if (sort === 'oldest') return new Date(a.created_at || 0) - new Date(b.created_at || 0);
+        if (sort === 'high') return Number(b.price || 0) - Number(a.price || 0);
+        if (sort === 'low') return Number(a.price || 0) - Number(b.price || 0);
+        return new Date(b.created_at || 0) - new Date(a.created_at || 0);
+      });
+      $('ordersCounts').innerHTML = `<span>${L('All', 'အားလုံး')}: ${all.length}</span><span>${L('Pending', 'စောင့်ဆိုင်း')}: ${all.filter(x => x.status === 'pending').length}</span><span>${L('Approved', 'အတည်ပြု')}: ${all.filter(x => x.status === 'approved').length}</span><span>${L('Completed', 'ပြီးဆုံး')}: ${all.filter(x => x.status === 'completed').length}</span><span>${L('Rejected', 'ပယ်ဖျက်')}: ${all.filter(x => x.status === 'rejected').length}</span>`;
+      $('orders').innerHTML = rows.map(o => `
+        <article class="item ${esc(o.status)}" style="display:grid;gap:8px">
+          <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:nowrap">
+            <b style="min-width:0;overflow-wrap:anywhere">${esc(o.game)} · ${esc(o.package_name)}</b>
+            <span class="pill ${statusClass(o.status)}">${esc(o.status)}</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:11px" class="muted">
+            <span style="min-width:0;overflow-wrap:anywhere;word-break:break-word">ID: ${esc(o.id)}</span>
+            <button type="button" class="btn copy" data-copy="${esc(o.id)}">${L('Copy ID', 'ID ကူးရန်')}</button>
+          </div>
+          <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:11px" class="muted">
+            <span style="min-width:0;overflow-wrap:anywhere;word-break:break-word">UID: ${esc(o.user_id)}</span>
+            <button type="button" class="btn copy" data-copy="${esc(o.user_id)}">${L('Copy UID', 'UID ကူးရန်')}</button>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;font-size:12px">
+            <span>${L('Player', 'ကစားသမား')}: <b>${esc(o.player_id)}</b></span>
+            <span>${L('Server', 'ဆာဗာ')}: <b>${esc(o.server_id || o.server_key || '—')}</b></span>
+            <span>${L('Sell', 'ရောင်းဈေး')}: <b style="color:var(--cyan)">${money(o.price)}</b></span>
+            <span>${L('Cost', 'အရင်း')}: <b style="color:var(--gold)">${money(o.cost)}</b></span>
+          </div>
+          <div class="muted" style="font-size:10px">${o.created_at ? new Date(o.created_at).toLocaleString() : ''}</div>
+          ${o.status === 'pending' ? `
+            <input data-note="${esc(o.id)}" placeholder="${L('Review note', 'စစ်ဆေးမှတ်ချက်')}" />
+            <div style="display:flex;gap:8px">
+              <button class="btn green" style="flex:1" data-order="approved" data-id="${esc(o.id)}">✓ ${L('Approve', 'အတည်ပြု')}</button>
+              <button class="btn red" style="flex:1" data-order="rejected" data-id="${esc(o.id)}">✕ ${L('Reject', 'ပယ်ဖျက်')}</button>
+            </div>` : ''}
+          ${o.status === 'approved' ? `
+            <input data-completion="${esc(o.id)}" placeholder="${L('Completion note', 'ပြီးဆုံးမှတ်ချက်')}" />
+            <button class="btn primary" data-complete="${esc(o.id)}">✓ ${L('Mark Completed', 'ပြီးဆုံးရန်')}</button>` : ''}
+          <button type="button" class="btn soft" style="width:100%" data-timeline="${esc(o.id)}">${L('Timeline', 'အချိန်မှတ်တမ်း')}</button>
+        </article>`).join('') || `<p class="muted">${L('No orders found.', 'Order မရှိပါ။')}</p>`;
+    }
+
+    function renderDeposits(){
+      const q = ($('depositSearch')?.value || '').trim().toLowerCase();
+      const status = $('depositStatusFilter')?.value || '';
+      const txCounts = {};
+      S.deposits.forEach(x => { const k = String(x.transaction_id || '').trim().toLowerCase(); if (k) txCounts[k] = (txCounts[k] || 0) + 1; });
+      const rows = S.deposits.filter(d => (!q || [d.id, d.user_id, d.payment_method, d.status, d.transaction_id].join(' ').toLowerCase().includes(q)) && (!status || d.status === status));
+      $('deposits').innerHTML = rows.map(d => {
+        const tx = String(d.transaction_id || '').trim().toLowerCase();
+        const dup = tx && txCounts[tx] > 1;
+        return `
+        <article class="item ${esc(d.status)}" style="display:grid;gap:8px">
+          <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
+            <b style="min-width:0;overflow-wrap:anywhere">${money(d.amount)} · ${esc(d.payment_method)}</b>
+            <span class="pill ${statusClass(d.status)}">${esc(d.status)}</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:11px" class="muted">
+            <span style="min-width:0;overflow-wrap:anywhere;word-break:break-word">UID: ${esc(d.user_id)}</span>
+            <button type="button" class="btn copy" data-copy="${esc(d.user_id)}">${L('Copy UID', 'UID ကူးရန်')}</button>
+          </div>
+          <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:11px" class="muted">
+            <span style="min-width:0;overflow-wrap:anywhere;word-break:break-word">TX: ${esc(d.transaction_id || '—')}</span>
+            ${d.transaction_id ? `<button type="button" class="btn copy" data-copy="${esc(d.transaction_id)}">${L('Copy TX', 'TX ကူးရန်')}</button>` : ''}
+          </div>
+          ${dup ? `<div style="color:var(--rose);background:rgba(251,113,133,.12);border:1px solid rgba(251,113,133,.35);border-radius:10px;padding:6px 8px;font-size:11px;font-weight:800">⚠ ${L('Duplicate Transaction ID — Manual review required', 'Transaction ID ထပ်နေပါသည် — သေချာပြန်စစ်ပါ')}</div>` : ''}
+          <div class="muted" style="font-size:10px">${d.created_at ? new Date(d.created_at).toLocaleString() : ''}</div>
+          ${d.slip_path ? `<button class="btn soft" style="width:100%" type="button" data-slip="${esc(d.id)}">🧾 ${L('View Slip', 'Slip ကြည့်ရန်')}</button>` : ''}
+          ${d.status === 'pending' ? `
+            <input data-dnote="${esc(d.id)}" placeholder="${L('Note', 'မှတ်ချက်')}" />
+            <div style="display:flex;gap:8px">
+              <button class="btn green" style="flex:1;min-width:0" data-deposit="approved" data-id="${esc(d.id)}">✓ ${L('Approve', 'အတည်ပြု')}</button>
+              <button class="btn red" style="flex:1;min-width:0" data-deposit="rejected" data-id="${esc(d.id)}">✕ ${L('Reject', 'ပယ်ဖျက်')}</button>
+            </div>` : ''}
+        </article>`;
+      }).join('') || `<p class="muted">${L('No deposits found.', 'Deposit မရှိပါ။')}</p>`;
+    }
+
+    function renderWallets(){
+      $('wallets').innerHTML = S.wallets.slice(0, 100).map(w => `
+        <div class="health-row" style="align-items:center;gap:8px">
+          <span style="display:flex;align-items:center;gap:6px;min-width:0;flex:1">
+            <span style="min-width:0;overflow-wrap:anywhere;word-break:break-word">${esc(w.user_id)}</span>
+            <button type="button" class="btn copy" data-copy="${esc(w.user_id)}">${L('Copy', 'ကူးရန်')}</button>
+          </span>
+          <b style="color:var(--emerald);white-space:nowrap;flex:0 0 auto">${money(w.balance)}</b>
+        </div>`).join('') || `<p class="muted">${L('No wallet balances loaded.', 'Wallet စာရင်းမရှိပါ။')}</p>`;
+    }
+
+    function renderWalletHistory(){
+      if (loadSectionErrors.wallet) { $('walletHistoryList').innerHTML = `<p style="color:var(--rose)">${L('Error: ', 'အမှား: ')}${esc(loadSectionErrors.wallet)}</p>`; return; }
+      const q = ($('walletHistorySearch')?.value || '').trim().toLowerCase();
+      const rows = S.walletTransactions.filter(x => !q || [x.user_id, x.id, x.type, x.transaction_type, x.note, x.description].join(' ').toLowerCase().includes(q)).slice(0, 200);
+      $('walletHistoryList').innerHTML = rows.map(x => `
+        <article class="item" style="display:grid;gap:6px">
+          <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
+            <b style="min-width:0;overflow-wrap:anywhere">${esc(x.type || x.transaction_type || L('Transaction', 'ငွေစာရင်းလှုပ်ရှားမှု'))}</b>
+            <b style="white-space:nowrap;flex:0 0 auto">${money(x.amount)}</b>
+          </div>
+          <div class="muted" style="font-size:10px;overflow-wrap:anywhere;word-break:break-word">${esc(x.user_id)} · ${esc(x.id)}</div>
+          <div style="font-size:12px;overflow-wrap:anywhere">${esc(x.note || x.description || '—')}</div>
+          <small class="muted">${x.created_at ? new Date(x.created_at).toLocaleString() : ''}</small>
+        </article>`).join('') || `<p class="muted">${L('No wallet transactions.', 'Wallet မှတ်တမ်းမရှိပါ။')}</p>`;
+    }
+
+    function reportOrders(){
+      const range = $('reportRange')?.value || 'today';
+      const start = new Date();
+      if (range === 'today') start.setHours(0, 0, 0, 0);
+      else if (range === '7') start.setDate(start.getDate() - 7);
+      else if (range === '30') start.setDate(start.getDate() - 30);
+      else return S.orders.filter(o => o.status === 'completed');
+      return S.orders.filter(o => o.status === 'completed' && new Date(o.created_at || 0) >= start);
+    }
+
+    function renderReports(){
+      const rows = reportOrders();
+      const sales = rows.reduce((a, o) => a + Number(o.price || 0), 0);
+      const cost = rows.reduce((a, o) => a + Number(o.cost || 0), 0);
+      $('rSales').textContent = money(sales);
+      $('rCost').textContent = money(cost);
+      $('rProfit').textContent = money(sales - cost);
+      $('rCount').textContent = rows.length;
+      const groups = {};
+      rows.forEach(o => {
+        const k = String(o.game || 'Other');
+        groups[k] ??= { count: 0, sales: 0, cost: 0 };
+        groups[k].count++; groups[k].sales += Number(o.price || 0); groups[k].cost += Number(o.cost || 0);
+      });
+      $('gameBreakdown').innerHTML = Object.entries(groups).map(([k, v]) => `
+        <div class="item">
+          <div style="display:flex;justify-content:space-between;gap:8px"><b style="min-width:0;overflow-wrap:anywhere">${esc(k)}</b><span class="muted" style="white-space:nowrap">${v.count} ${L('orders', 'အော်ဒါ')}</span></div>
+          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:11px;margin-top:4px"><span>${money(v.sales)}</span><span style="color:var(--gold)">${money(v.cost)}</span><b style="color:var(--emerald)">${money(v.sales - v.cost)}</b></div>
+          <div class="report-bar"><i style="width:${sales ? Math.max(4, v.sales / sales * 100) : 0}%"></i></div>
+        </div>`).join('') || `<p class="muted">${L('No completed orders in range.', 'ပြီးဆုံးအော်ဒါမရှိပါ။')}</p>`;
+      const days = [];
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - i);
+        const key = d.toISOString().slice(0, 10);
+        const items = S.orders.filter(o => o.status === 'completed' && String(o.created_at || '').slice(0, 10) === key);
+        days.push({ label: d.toLocaleDateString(undefined, { weekday: 'short' }), sales: items.reduce((a, o) => a + Number(o.price || 0), 0), profit: items.reduce((a, o) => a + Number(o.price || 0) - Number(o.cost || 0), 0) });
+      }
+      const max = Math.max(1, ...days.flatMap(x => [x.sales, x.profit]));
+      $('financeTrend').innerHTML = days.map(d => `
+        <div class="finance-day">
+          <div class="finance-bars"><i class="finance-bar" style="height:${Math.max(4, d.sales / max * 100)}%"></i><i class="finance-bar profit" style="height:${Math.max(4, Math.max(0, d.profit) / max * 100)}%"></i></div>
+          <small class="muted">${esc(d.label)}</small>
+        </div>`).join('');
+    }
+
+    function renderPackages(){
+      $('packages').innerHTML = S.packages.map(p => `
+        <div class="item" style="display:grid;gap:6px">
+          <b style="overflow-wrap:anywhere">${esc(p.game_key)} · ${esc(p.server_key || 'global')} · ${esc(p.name)}</b>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;font-size:12px">
+            <span style="color:var(--cyan)">${L('Sell', 'ရောင်းဈေး')}: ${money(p.price)}</span>
+            <span style="color:var(--gold)">${L('Cost', 'အရင်း')}: ${money(p.cost)}</span>
+            <span style="color:var(--emerald)">${L('Profit', 'အမြတ်')}: ${money(p.source_profit ?? Number(p.price) - Number(p.cost))}</span>
+          </div>
+          <div class="muted" style="font-size:10px">${p.active ? L('Active', 'ဖွင့်ထားသည်') : L('Paused', 'ပိတ်ထားသည်')} · ${L('Google Sheet', 'Google Sheet')}</div>
+        </div>`).join('') || `<p class="muted">${L('No packages loaded.', 'Package မရှိပါ။')}</p>`;
+    }
+
+    function renderAudit(){
+      if (loadSectionErrors.audit) { $('auditList').innerHTML = `<p style="color:var(--rose)">${L('Error: ', 'အမှား: ')}${esc(loadSectionErrors.audit)}</p>`; return; }
+      const q = ($('auditSearch')?.value || '').trim().toLowerCase();
+      const rows = S.auditLogs.filter(x => !q || [x.actor_email, x.actor_role, x.action, x.entity, x.entity_id, x.summary].join(' ').toLowerCase().includes(q));
+      $('auditList').innerHTML = rows.map(x => `
+        <article class="item" style="display:grid;gap:6px">
+          <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap">
+            <b style="min-width:0;overflow-wrap:anywhere">${esc(x.entity)} · ${esc(x.action)}</b>
+            <small class="muted" style="white-space:nowrap">${x.created_at ? new Date(x.created_at).toLocaleString() : ''}</small>
+          </div>
+          <div style="font-size:12px;overflow-wrap:anywhere">${esc(x.summary)}</div>
+          <div class="muted" style="font-size:10px;overflow-wrap:anywhere;word-break:break-word">${esc(x.actor_email)} (${esc(x.actor_role)}) · ${esc(x.entity_id || '')}</div>
+        </article>`).join('') || `<p class="muted">${L('No audit logs.', 'Audit log မရှိပါ။')}</p>`;
+    }
+
+    async function openOrderTimeline(id){
+      const o = S.orders.find(x => String(x.id) === String(id)); if (!o) return;
+      const logs = S.auditLogs.filter(x => x.entity === 'orders' && String(x.entity_id) === String(id));
+      const items = [{ action: L('Order created', 'အော်ဒါဖန်တီးပြီး'), summary: `${o.game || ''} · ${o.package_name || ''}`, created_at: o.created_at }, ...logs].sort((a, b) => new Date(a.created_at || 0) - new Date(b.created_at || 0));
+      $('orderTimelineTitle').textContent = L('Order Timeline', 'အော်ဒါအချိန်မှတ်တမ်း') + ' · ' + id;
+      $('orderTimelineBody').innerHTML = items.map(x => `<div class="timeline-entry"><b>${esc(x.action)}</b><div style="font-size:12px">${esc(x.summary || '')}</div><small class="muted">${x.created_at ? new Date(x.created_at).toLocaleString() : ''}</small></div>`).join('');
+      $('orderTimelineDialog').showModal();
+    }
+
+    const adminNav = { current: 'orders', stack: [] };
+    function showAdminView(view, remember = true){
+      if (!$('view-' + view)) return;
+      if (remember && adminNav.current !== view) adminNav.stack.push(adminNav.current);
+      adminNav.current = view;
+      document.querySelectorAll('.dock .tab').forEach(x => x.classList.toggle('active', x.dataset.view === view));
+      document.querySelectorAll('.view').forEach(x => x.classList.toggle('hide', x.id !== 'view-' + view));
+      $('headerMenu').classList.add('hide');
+      updateUnreadBadges();
+      if (remember) { try { history.pushState({ v: view }, '', '#admin-' + view); } catch {} }
+    }
+    window.addEventListener('popstate', () => { if (adminNav.stack.length) showAdminView(adminNav.stack.pop(), false); });
+
+    document.addEventListener('click', async e => {
+      const navBtn = e.target.closest('[data-view],[data-go]');
+      if (navBtn) { showAdminView(navBtn.dataset.view || navBtn.dataset.go, true); return; }
+      const b = e.target.closest('button'); if (!b) return;
+      try {
+        if (b.dataset.copy) {
+          try { await navigator.clipboard.writeText(b.dataset.copy); }
+          catch (_) {
+            const ta = document.createElement('textarea');
+            ta.value = b.dataset.copy; ta.style.position = 'fixed'; ta.style.opacity = '0';
+            document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+          }
+          toast(L('Copied!', 'ကူးယူပြီးပါပြီ')); return;
+        }
+        if (b.dataset.timeline) { await openOrderTimeline(b.dataset.timeline); return; }
+        if (b.dataset.order) {
+          const id = b.dataset.id, st = b.dataset.order;
+          if (!confirm(`Order ${id} → ${st.toUpperCase()}?`)) return;
+          b.disabled = true;
+          const note = document.querySelector(`[data-note="${CSS.escape(id)}"]`)?.value || '';
+          const { error } = await sb.rpc('admin_review_order', { p_order_id: id, p_status: st, p_note: note });
+          if (error) throw error;
+          toast(L('Order updated', 'အော်ဒါပြောင်းလဲပြီးပါပြီ'));
+          await load();
+        } else if (b.dataset.complete) {
+          const id = b.dataset.complete;
+          if (!confirm(`Mark Order ${id} COMPLETED?`)) return;
+          b.disabled = true;
+          const note = document.querySelector(`[data-completion="${CSS.escape(id)}"]`)?.value || '';
+          const { error } = await sb.rpc('admin_complete_order', { p_order_id: id, p_note: note });
+          if (error) throw error;
+          toast(L('Order completed', 'အော်ဒါပြီးဆုံးပါပြီ'));
+          await load();
+        } else if (b.dataset.deposit) {
+          const id = b.dataset.id, st = b.dataset.deposit;
+          if (!confirm(`Deposit ${id} → ${st.toUpperCase()}?`)) return;
+          b.disabled = true;
+          const note = document.querySelector(`[data-dnote="${CSS.escape(id)}"]`)?.value || '';
+          const { error } = await sb.rpc('admin_review_deposit', { p_deposit_id: id, p_status: st, p_note: note });
+          if (error) throw error;
+          toast(L('Deposit updated', 'ငွေသွင်းမှုပြောင်းလဲပြီးပါပြီ'));
+          await load();
+        } else if (b.dataset.slip) {
+          const d = S.deposits.find(x => String(x.id) === String(b.dataset.slip));
+          let url = d?.slip_path;
+          if (url && !/^https:\/\//i.test(url)) {
+            const { data, error } = await sb.storage.from('payment-slips').createSignedUrl(url, 300);
+            if (error) throw error;
+            url = data.signedUrl;
+          }
+          if (url) window.open(url, '_blank', 'noopener');
+        }
+      } catch (err) { toast(err.message || String(err)); b.disabled = false; }
+    });
+
+    $('walletForm').onsubmit = async e => {
+      e.preventDefault();
+      const uid = $('walletUid').value.trim(), amt = Number($('walletAmount').value), note = $('walletNote').value.trim();
+      if (!confirm(`Adjust wallet ${uid} by ${amt} Ks?`)) return;
+      try {
+        const { error } = await sb.rpc('admin_adjust_wallet', { p_user_id: uid, p_amount: amt, p_note: note });
+        if (error) throw error;
+        e.target.reset(); toast(L('Wallet updated', 'Wallet ပြင်ဆင်ပြီးပါပြီ')); await load();
+      } catch (err) { toast(err.message); }
+    };
+
+    $('exportCsv').onclick = () => {
+      const rows = reportOrders();
+      const head = ['Order ID','Date','Game','Package','Status','Selling Price','Cost','Profit'];
+      const csv = [head, ...rows.map(o => [o.id, o.created_at, o.game, o.package_name, o.status, o.price, o.cost, Number(o.price || 0) - Number(o.cost || 0)])]
+        .map(r => r.map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(',')).join('\r\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
+      a.download = 'safezone-admin1-report.csv'; a.click();
+    };
+
+    function applyLanguage(){
+      document.documentElement.lang = currentLang === 'mm' ? 'my' : 'en';
+      document.querySelectorAll('[data-en][data-mm]').forEach(el => { el.textContent = el.getAttribute(currentLang === 'mm' ? 'data-mm' : 'data-en'); });
+      document.querySelectorAll('[data-en-ph][data-mm-ph]').forEach(el => { el.setAttribute('placeholder', el.getAttribute(currentLang === 'mm' ? 'data-mm-ph' : 'data-en-ph')); });
+      $('langToggle').textContent = currentLang === 'mm' ? 'English' : 'မြန်မာ';
+      renderAll();
+    }
+    $('langToggle').onclick = () => { currentLang = currentLang === 'mm' ? 'en' : 'mm'; applyLanguage(); };
+    $('soundToggle').onclick = () => { soundEnabled = !soundEnabled; $('soundToggle').textContent = soundEnabled ? '🔔' : '🔕'; toast(soundEnabled ? L('Alert sound ON', 'အသံဖွင့်ထားသည်') : L('Alert sound OFF', 'အသံပိတ်ထားသည်')); };
+    $('menuToggle').onclick = e => { e.stopPropagation(); $('headerMenu').classList.toggle('hide'); };
+    document.addEventListener('click', e => { if (!e.target.closest('.menu-wrap')) $('headerMenu').classList.add('hide'); });
+    ['orderSearch','orderStatusFilter','orderGameFilter','orderSort'].forEach(id => { $(id)?.addEventListener('input', renderOrders); $(id)?.addEventListener('change', renderOrders); });
+    $('ordersReset').onclick = () => { ['orderSearch','orderStatusFilter','orderGameFilter'].forEach(id => $(id).value = ''); $('orderSort').value = 'newest'; renderOrders(); };
+    ['depositSearch','depositStatusFilter'].forEach(id => { $(id)?.addEventListener('input', renderDeposits); $(id)?.addEventListener('change', renderDeposits); });
+    $('walletHistorySearch').addEventListener('input', renderWalletHistory);
+    $('auditSearch').addEventListener('input', renderAudit);
+    $('reportRange').addEventListener('change', renderReports);
+    $('closeOrderTimeline').onclick = () => $('orderTimelineDialog').close();
+    $('runHealthCheck').onclick = () => load().then(() => toast(L('Health check complete', 'စစ်ဆေးပြီးပါပြီ'))).catch(e => setSystemError(e.message));
+    $('refresh').onclick = () => load().then(() => toast(L('Refreshed', 'အချက်အလက်အသစ် ရယူပြီး'))).catch(e => setSystemError(e.message));
+ 
+// Admin 1 Password Recovery - OTP
+$('forgotPasswordBtn').onclick = () => {
+  $('resetPanel').classList.remove('hide');
+  $('resetError').textContent = '';
+  $('resetEmail').value = $('email').value.trim();
+};
+
+$('resetCloseBtn').onclick = () => {
+  $('resetPanel').classList.add('hide');
+  $('resetError').textContent = '';
+};
+
+$('resetSendBtn').onclick = async () => {
+  const email = $('resetEmail').value.trim().toLowerCase();
+  $('resetError').textContent = '';
+
+  if (!email) {
+    $('resetError').textContent = 'Enter your Admin email.';
+    return;
+  }
+
+  $('resetSendBtn').disabled = true;
+
+  try {
+    const { error } = await sb.auth.resetPasswordForEmail(email);
+
+    if (error) throw error;
+
+    $('resetError').style.color = 'var(--emerald)';
+    $('resetError').textContent =
+      'OTP sent. Check your Gmail inbox.';
+  } catch (err) {
+    $('resetError').style.color = 'var(--rose)';
+    $('resetError').textContent = err.message;
+  } finally {
+    $('resetSendBtn').disabled = false;
+  }
+};
+
+$('resetVerifyBtn').onclick = async () => {
+  const email = $('resetEmail').value.trim().toLowerCase();
+  const token = $('resetOtp').value.trim();
+  const password = $('resetNewPassword').value;
+  const confirmPassword = $('resetConfirmPassword').value;
+
+  $('resetError').style.color = 'var(--rose)';
+  $('resetError').textContent = '';
+
+  if (!email || !/^\d{6}$/.test(token)) {
+    $('resetError').textContent = 'Enter the correct 6-digit OTP.';
+    return;
+  }
+
+  if (password.length < 8) {
+    $('resetError').textContent =
+      'Password must contain at least 8 characters.';
+    return;
+  }
+
+  if (password !== confirmPassword) {
+    $('resetError').textContent = 'Passwords do not match.';
+    return;
+  }
+
+  $('resetVerifyBtn').disabled = true;
+
+  try {
+    const { data, error } = await sb.auth.verifyOtp({
+      email,
+      token,
+      type: 'recovery'
+    });
+
+    if (error) throw error;
+
+    if (!data?.user?.id) throw new Error('Recovery verification failed.');
+
+    const { data: p, error: profileError } = await sb
+      .from('profiles')
+      .select('id,role,status')
+      .eq('id', data.user.id)
+      .single();
+
+    if (profileError) throw profileError;
+
+    if (
+      !p ||
+      !['admin1', 'super_admin'].includes(p.role) ||
+      p.status !== 'active'
+    ) {
+      await sb.auth.signOut();
+      throw new Error('Active Admin 1 account required.');
+    }
+
+    const { error: updateError } = await sb.auth.updateUser({
+      password
+    });
+
+    if (updateError) throw updateError;
+
+    await sb.auth.signOut();
+
+    $('resetError').style.color = 'var(--emerald)';
+    $('resetError').textContent =
+      'Password updated successfully. Return to login.';
+
+    $('password').value = '';
+    $('resetNewPassword').value = '';
+    $('resetConfirmPassword').value = '';
+    $('resetOtp').value = '';
+
+  } catch (err) {
+    $('resetError').style.color = 'var(--rose)';
+    $('resetError').textContent = err.message;
+  } finally {
+    $('resetVerifyBtn').disabled = false;
+  }
+};
+
+    $('loginForm').onsubmit = async e => {
+      e.preventDefault(); $('loginError').textContent = '';
+      const { error } = await sb.auth.signInWithPassword({ email: $('email').value.trim(), password: $('password').value });
+      if (error) { $('loginError').textContent = error.message; return; }
+      try { await boot(); } catch (err) { $('loginError').textContent = err.message; }
+    };
+    $('logout').onclick = async () => {
+      if (heartbeat) clearInterval(heartbeat);
+      channels.forEach(c => sb.removeChannel(c));
+      await sb.auth.signOut();
+      show(false);
+    };
+    window.addEventListener('online', updateHealthUI);
+    window.addEventListener('offline', updateHealthUI);
+    applyLanguage();
+    boot().catch(e => { $('loginError').textContent = e.message; });
+  </script>
+</body>
+</html>
